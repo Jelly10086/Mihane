@@ -159,14 +159,21 @@ androidComponents {
 abstract class DownloadGeoFilesTask : DefaultTask() {
     @get:Input abstract val sources: MapProperty<String, String>
 
+    @get:Input abstract val forceRefresh: Property<Boolean>
+
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
 
     @TaskAction
     fun download() {
         val dir = outputDir.get().asFile
         dir.mkdirs()
+        val refresh = forceRefresh.get()
         sources.get().forEach { (downloadUrl, fileName) ->
             val target = File(dir, fileName)
+            if (!refresh && target.isFile && target.length() >= MIN_FILE_BYTES) {
+                logger.lifecycle("$fileName already present at $target (${target.length()} bytes), skipping")
+                return@forEach
+            }
             val partial = File(dir, "$fileName.part")
             val connection =
                 (URI(downloadUrl).toURL().openConnection() as HttpURLConnection).apply {
@@ -216,15 +223,24 @@ val downloadGeoFiles =
                     "BundleMRS.7z",
             )
         )
+        forceRefresh.set(
+            providers.gradleProperty("mihane.refreshGeoFiles").map { it.toBoolean() }.orElse(false)
+        )
         outputDir.set(layout.projectDirectory.dir("src/main/assets"))
-        // 上游 latest tag 原地更新时 URL 不变，强制每次显式调用均重新拉取
-        outputs.upToDateWhen { false }
+        // 显式要求刷新时禁用 up-to-date，确保 latest tag 原地更新可重新拉取
+        outputs.upToDateWhen {
+            !forceRefresh.get() &&
+                sources.get().values.all { name ->
+                    val file = File(outputDir.get().asFile, name)
+                    file.isFile && file.length() >= 512 * 1024L
+                }
+        }
     }
 
-// 避免 outputDir 与 mergeAssets 输入重叠导致未声明任务依赖冲突
+// 打包 assets 前自动确保内置 GeoData 就绪，避免本地直接 assemble 产出缺库 APK
 tasks
     .matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
-    .configureEach { mustRunAfter(downloadGeoFiles) }
+    .configureEach { dependsOn(downloadGeoFiles) }
 
 val mihomoSubmoduleDir = rootProject.layout.projectDirectory.dir("mihomo")
 val mishkaCoreSourceDir = rootProject.layout.projectDirectory.dir("app/src/main/native/mishka_core")

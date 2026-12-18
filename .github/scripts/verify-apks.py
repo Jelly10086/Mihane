@@ -50,6 +50,9 @@ def main() -> None:
                 for notice in ("misans.txt", "outfit.txt", "gpl-3.0.txt"):
                     if f"assets/licenses/{notice}" not in archive.namelist():
                         raise SystemExit(f"{apk.name}: missing {notice}")
+                for geo in ("geoip.metadb", "geosite.dat", "ASN.mmdb", "BundleMRS.7z"):
+                    if f"assets/{geo}" not in archive.namelist():
+                        raise SystemExit(f"{apk.name}: missing bundled geodata assets/{geo}")
             if args.signed:
                 result = subprocess.check_output([sdk / "apksigner", "verify", "--print-certs", apk], text=True)
                 digests = re.findall(r'Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)', result)
