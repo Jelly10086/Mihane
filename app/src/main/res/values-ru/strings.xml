@@ -334,6 +334,11 @@
     <string name="settings_auto_connect_summary">Запускать прокси при открытии приложения при наличии рабочего профиля</string>
     <string name="settings_auto_restart">Перезапуск при загрузке</string>
     <string name="settings_auto_restart_summary">Восстанавливать работу прокси после перезагрузки устройства или обновления приложения</string>
+    <string name="settings_background_keep_alive">Поддержка в фоне</string>
+    <string name="settings_background_keep_alive_summary">Сохранять службу VPN при закрытии из недавних и восстанавливать после остановки системой</string>
+    <string name="settings_battery_optimization">Игнорировать оптимизацию батареи</string>
+    <string name="settings_battery_optimization_ignored">Разрешено · нажмите для системных настроек батареи</string>
+    <string name="settings_battery_optimization_restricted">Ограничено · нажмите, чтобы разрешить фоновую работу</string>
     <string name="settings_theme_title">Внешний вид и тема</string>
     <string name="settings_theme_group_interface">Интерфейс и эффекты</string>
     <string name="settings_theme_group_navigation">Навигация</string>

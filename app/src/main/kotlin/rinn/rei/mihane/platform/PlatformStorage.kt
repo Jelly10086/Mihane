@@ -12,6 +12,9 @@ object StorageKeys {
     // 代理在运行时恢复，这个不看上次状态，只要有可用订阅就启动
     const val AUTO_CONNECT_ON_LAUNCH = "auto_connect_on_launch"
 
+    // 后台保活看门狗：服务异常被系统查杀时按需自动拉起，默认开启
+    const val BACKGROUND_KEEP_ALIVE = "background_keep_alive"
+
     // 订阅
     const val ACTIVE_PROFILE_UUID = "active_profile_uuid"
     const val ACTIVE_PROFILE_NAME = "active_profile_name"

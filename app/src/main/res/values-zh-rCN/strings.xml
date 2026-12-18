@@ -332,6 +332,11 @@
     <string name="settings_auto_connect_summary">打开应用时自动启动可用订阅</string>
     <string name="settings_auto_restart">开机后自动重启</string>
     <string name="settings_auto_restart_summary">开机或应用升级后恢复上次运行的代理</string>
+    <string name="settings_background_keep_alive">后台保活与异常恢复</string>
+    <string name="settings_background_keep_alive_summary">划掉卡片保持服务运行，被系统查杀时定时尝试恢复</string>
+    <string name="settings_battery_optimization">忽略电池优化</string>
+    <string name="settings_battery_optimization_ignored">已加入白名单 · 点此调整系统省电策略</string>
+    <string name="settings_battery_optimization_restricted">未豁免 · 点此允许无限制后台运行</string>
     <string name="settings_theme_title">外观与主题</string>
     <string name="settings_theme_group_interface">界面与效果</string>
     <string name="settings_theme_group_navigation">导航</string>

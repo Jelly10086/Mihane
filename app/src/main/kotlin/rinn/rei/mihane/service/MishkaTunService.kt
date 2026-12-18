@@ -106,17 +106,18 @@ class MishkaTunService : VpnService() {
                 try {
                     when (command.action) {
                         ACTION_START, ACTION_RESTART -> {
-                            if (command.action == ACTION_RESTART) stopSession()
+                            if (command.action == ACTION_RESTART) stopSession(clearRunningFlag = false)
                             val id = controller.prepareVpnStart(command.subscriptionId)
                             if (id == null) stopSelfResult(command.startId) else startProxy(id, command.startId)
                         }
 
-                        ACTION_STOP -> stopProxy(command.startId)
-                        ACTION_FAILED -> if (generation == command.generation) stopProxy(activeStartId, command.error)
+                        ACTION_STOP -> stopProxy(command.startId, clearRunningFlag = true)
+                        ACTION_FAILED -> if (generation == command.generation) stopProxy(activeStartId, command.error, clearRunningFlag = true)
                         ACTION_READY -> if (generation == command.generation) synchronized(lifecycleLock) {
                             if (!destroyed) {
                                 ProxyServiceBridge.updateState(requireNotNull(command.ready))
                                 storage.putString(StorageKeys.SERVICE_WAS_RUNNING, "true")
+                                KeepAliveScheduler.scheduleIfEnabled(this@MishkaTunService, storage)
                                 dynamicNotification.startOrFallbackStatic(storage)
                             }
                         }
@@ -367,7 +368,7 @@ class MishkaTunService : VpnService() {
         }
     }.establish()
 
-    private suspend fun stopSession() {
+    private suspend fun stopSession(clearRunningFlag: Boolean = false) {
         ++generation
         while (true) {
             try {
@@ -382,7 +383,10 @@ class MishkaTunService : VpnService() {
                 dynamicNotification.stop()
                 revision?.release()
                 revision = null
-                storage.putString(StorageKeys.SERVICE_WAS_RUNNING, "false")
+                if (clearRunningFlag) {
+                    storage.putString(StorageKeys.SERVICE_WAS_RUNNING, "false")
+                    KeepAliveScheduler.cancel(this)
+                }
                 return
             } catch (e: CancellationException) {
                 throw e
@@ -395,11 +399,25 @@ class MishkaTunService : VpnService() {
         }
     }
 
-    private suspend fun stopProxy(startId: Int = 0, error: String? = null) {
-        stopSession()
+    private suspend fun stopProxy(
+        startId: Int = 0,
+        error: String? = null,
+        clearRunningFlag: Boolean = true,
+    ) {
+        stopSession(clearRunningFlag = clearRunningFlag)
         if (error == null) ProxyServiceBridge.markStoppedUnlessError() else ProxyServiceBridge.markError(error)
         // 新的 START 已投递时不能终止承载它的 Service。
         if (startId > 0) stopSelfResult(startId) else stopSelf()
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // 最近任务划掉应用时不停止 VPN 服务；若代理运行中则续期保活看门狗并刷新前台通知。
+        val wasRunning = storage.getString(StorageKeys.SERVICE_WAS_RUNNING, "false") == "true"
+        if (wasRunning) {
+            KeepAliveScheduler.scheduleIfEnabled(this, storage)
+            commands.trySend(VpnCommand(ACTION_REFRESH))
+        }
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
@@ -412,7 +430,8 @@ class MishkaTunService : VpnService() {
         teardown.launch {
             commandJob?.join()
             lifetime.awaitPredecessor()
-            stopSession()
+            // 系统回收触发 onDestroy 时保留 SERVICE_WAS_RUNNING，供 START_STICKY / 看门狗 / 开机恢复判断。
+            stopSession(clearRunningFlag = false)
             scope.cancel()
             scope.coroutineContext[Job]?.join()
             foregroundFailure?.let(ProxyServiceBridge::updateState)
@@ -427,6 +446,8 @@ class MishkaTunService : VpnService() {
 
     override fun onRevoke() {
         Log.i(TAG, "VPN revoked by system")
+        storage.putString(StorageKeys.SERVICE_WAS_RUNNING, "false")
+        KeepAliveScheduler.cancel(this)
         commands.trySend(VpnCommand(ACTION_STOP, startId = latestStartId))
     }
 

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Info
@@ -16,20 +17,27 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import rinn.rei.mihane.BuildConfig
 import rinn.rei.mihane.R
 import rinn.rei.mihane.platform.BootStartManager
 import rinn.rei.mihane.platform.PlatformStorage
 import rinn.rei.mihane.platform.ProxyServiceBridge
 import rinn.rei.mihane.platform.StorageKeys
+import rinn.rei.mihane.service.KeepAliveHelper
+import rinn.rei.mihane.service.KeepAliveScheduler
 import rinn.rei.mihane.ui.component.CardItem
 import rinn.rei.mihane.ui.component.LocalPreferencePosition
 import rinn.rei.mihane.ui.component.groupedCardItems
@@ -75,6 +83,25 @@ fun SettingsScreen(
     var isRestartAfterUpdateEnabled by remember {
         mutableStateOf(
             storage?.getString(StorageKeys.RESTART_AFTER_PROFILE_UPDATE, "true") != "false"
+        )
+    }
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isIgnoringBatteryOpt by remember {
+        mutableStateOf(KeepAliveHelper.isIgnoringBatteryOptimizations(context))
+    }
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isIgnoringBatteryOpt = KeepAliveHelper.isIgnoringBatteryOptimizations(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    var isBackgroundKeepAliveEnabled by remember {
+        mutableStateOf(
+            storage?.getString(StorageKeys.BACKGROUND_KEEP_ALIVE, "true") != "false"
         )
     }
     var isHideTaskCardEnabled by remember {
@@ -343,6 +370,68 @@ fun SettingsScreen(
                                     }
                                 )
                             }
+                            add(
+                                CardItem("backgroundKeepAlive") {
+                                    SwitchPreferenceRow(
+                                        title =
+                                            stringResource(R.string.settings_background_keep_alive),
+                                        summary =
+                                            stringResource(
+                                                R.string.settings_background_keep_alive_summary
+                                            ),
+                                        checked = isBackgroundKeepAliveEnabled,
+                                        onCheckedChange = { checked ->
+                                            storage?.putString(
+                                                StorageKeys.BACKGROUND_KEEP_ALIVE,
+                                                if (checked) "true" else "false",
+                                            )
+                                            isBackgroundKeepAliveEnabled = checked
+                                            if (checked) {
+                                                if (
+                                                    storage?.getString(
+                                                        StorageKeys.SERVICE_WAS_RUNNING,
+                                                        "false",
+                                                    ) == "true"
+                                                ) {
+                                                    KeepAliveScheduler.schedule(context)
+                                                }
+                                            } else {
+                                                KeepAliveScheduler.cancel(context)
+                                            }
+                                        },
+                                        index = LocalPreferencePosition.current.first,
+                                        itemCount = LocalPreferencePosition.current.second,
+                                    )
+                                }
+                            )
+                            add(
+                                CardItem("batteryOptimization") {
+                                    PreferenceRow(
+                                        title =
+                                            stringResource(
+                                                R.string.settings_battery_optimization
+                                            ),
+                                        summary =
+                                            stringResource(
+                                                if (isIgnoringBatteryOpt) {
+                                                    R.string
+                                                        .settings_battery_optimization_ignored
+                                                } else {
+                                                    R.string
+                                                        .settings_battery_optimization_restricted
+                                                }
+                                            ),
+                                        icon = Icons.Rounded.BatteryChargingFull,
+                                        onClick = {
+                                            KeepAliveHelper.openBatteryOptimizationSettings(
+                                                context
+                                            )
+                                        },
+                                        index = LocalPreferencePosition.current.first,
+                                        itemCount = LocalPreferencePosition.current.second,
+                                    )
+                                }
+                            )
                             add(
                                 CardItem("theme") {
                                     PreferenceRow(
