@@ -14,10 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.uwuaosp.compose.widget.menu.SettingsDropdownMenu
-import org.uwuaosp.compose.widget.menu.SettingsMenuGroup
-import org.uwuaosp.compose.widget.menu.SettingsMenuItem
-import org.uwuaosp.compose.widget.preference.PreferenceRow
 import rinn.rei.mihane.ui.component.LocalPreferencePosition
 
 @Composable

@@ -87,10 +87,6 @@ class SubscriptionViewModel(
         _uiState.value = _uiState.value.copy(showAddDialog = false)
     }
 
-    fun clearError() {
-        _uiState.value = _uiState.value.copy(error = "")
-    }
-
     /**
      * 取消当前正在进行的订阅 Pipeline（导入 / 更新 / 编辑 / 复制）。
      *
@@ -113,10 +109,11 @@ class SubscriptionViewModel(
         interval: Long = 0,
         userAgent: String = "",
         ageSecretKey: String = "",
+        onError: (String) -> Unit,
         onComplete: () -> Unit = {},
     ) {
         hideAddDialog()
-        runPipeline(ProfileOperation.Import, errorKey = R.string.error_import_failed) {
+        runPipeline(ProfileOperation.Import, R.string.error_import_failed, onError) {
             val sub = repository.create(ProfileType.Url, name, url, interval, userAgent, ageSecretKey)
             pendingOnFailure(sub.id) {
                 processor.apply(sub.id, ::reportProgress)
@@ -126,14 +123,18 @@ class SubscriptionViewModel(
     }
 
     /**
-     * 文件导入：create Pending → savePendingConfig → ProfileProcessor.apply（File 类型跳过 fetch）
+     * 文件导入：Pending 与文件内容一并创建，File 类型校验时跳过下载。
      */
-    fun addFromFile(fileName: String, content: String, onComplete: () -> Unit = {}) {
-        runPipeline(ProfileOperation.Import, errorKey = R.string.error_import_failed) {
+    fun addFromFile(
+        fileName: String,
+        content: String,
+        onError: (String) -> Unit,
+        onComplete: () -> Unit = {},
+    ) {
+        runPipeline(ProfileOperation.Import, R.string.error_import_failed, onError) {
             val name = fileName.removeSuffix(".yaml").removeSuffix(".yml")
-            val sub = repository.create(ProfileType.File, name, "")
+            val sub = repository.create(ProfileType.File, name, "", fileContent = content)
             pendingOnFailure(sub.id) {
-                fileManager.savePendingConfig(sub.id, content)
                 processor.apply(sub.id, ::reportProgress)
             }
             onComplete()
@@ -164,14 +165,26 @@ class SubscriptionViewModel(
     fun removeSubscription(id: String, onActiveChanged: () -> Unit = {}) {
         viewModelScope.launch {
             val wasActive = _uiState.value.subscriptions.find { it.id == id }?.isActive == true
-            repository.delete(id)
-            fileManager.deleteDirs(id)
+            try {
+                repository.delete(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(error = context.getString(R.string.error_delete_failed, e.describe()))
+                return@launch
+            }
             if (wasActive) onActiveChanged()
         }
     }
 
-    fun setActive(id: String) {
+    suspend fun saveEditedFile(uuid: String, relativePath: String, content: String, validateYaml: Boolean) {
+        processor.saveEditedFile(uuid, relativePath, content, validateYaml)
+    }
+
+    fun setActive(id: String): Boolean {
+        if (_uiState.value.subscriptions.find { it.id == id }?.isActive == true) return false
         repository.setActive(id)
+        return true
     }
 
     /**
@@ -244,9 +257,10 @@ class SubscriptionViewModel(
         interval: Long,
         userAgent: String,
         ageSecretKey: String,
+        onError: (String) -> Unit,
         onComplete: () -> Unit = {},
     ) {
-        runPipeline(ProfileOperation.Edit, errorKey = R.string.error_save_failed) {
+        runPipeline(ProfileOperation.Edit, R.string.error_save_failed, onError) {
             repository.patch(uuid, name, source, interval, userAgent, ageSecretKey)
             // 校验字段并判定是否需重新拉取：Url 订阅走完整 fetch 管线，File 订阅直接提交
             if (repository.validatePendingForCommit(uuid)) {
@@ -265,17 +279,18 @@ class SubscriptionViewModel(
      *
      * 成功：清 isLoading + importProgress + operation，保留 updateAll 由调用方管理（批量路径自管）。
      * CancellationException：clearProgress → 协程取消传播（外部 cancelCurrentUpdate 已预清）。
-     * 其他异常：context.getString(errorKey, describe) → 写入 error；清 progress。
+     * 其他异常交给发起操作的页面；只有列表操作写入列表错误。
      */
     private fun runPipeline(
         op: ProfileOperation,
         @StringRes errorKey: Int,
+        onError: (String) -> Unit = { _uiState.value = _uiState.value.copy(error = it) },
         block: suspend () -> Unit,
     ) {
         if (isBusy()) return
+        onError("")
         _uiState.value = _uiState.value.copy(
             isLoading = true,
-            error = "",
             importProgress = null,
             operation = op,
         )
@@ -289,6 +304,7 @@ class SubscriptionViewModel(
                 )
             } catch (e: CancellationException) {
                 clearProgress()
+                reportCleanupFailure(e)?.let(onError)
                 throw e
             } catch (e: Throwable) {
                 val message = if (e is ConfigValidationException) {
@@ -300,8 +316,8 @@ class SubscriptionViewModel(
                     isLoading = false,
                     importProgress = null,
                     operation = null,
-                    error = message,
                 )
+                onError(reportCleanupFailure(e)?.let { "$message\n$it" } ?: message)
             } finally {
                 currentJob = null
             }
@@ -333,11 +349,14 @@ class SubscriptionViewModel(
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                 runCatching {
                     repository.release(uuid)
-                    fileManager.releasePending(uuid)
-                }
+                }.onFailure { e.addSuppressed(it) }
             }
             throw e
         }
+    }
+
+    private fun reportCleanupFailure(e: Throwable): String? = e.suppressed.firstOrNull()?.let {
+        context.getString(R.string.error_cleanup_failed, it.describe())
     }
 
     private fun isBusy(): Boolean = currentJob?.isActive == true

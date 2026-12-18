@@ -138,7 +138,7 @@ class WifiPolicyMonitorService : Service() {
 
     private fun unregisterNetworkCallback() {
         if (!networkCallbackRegistered) return
-        runCatching { connectivity?.unregisterNetworkCallback(networkCallback) }
+        val _ = runCatching { connectivity?.unregisterNetworkCallback(networkCallback) }
         networkCallbackRegistered = false
     }
 
@@ -276,8 +276,7 @@ class WifiPolicyMonitorService : Service() {
                 val pendingRestart = storage.getString(StorageKeys.WIFI_POLICY_PENDING_RESTART, "false") == "true"
                 storage.putString(StorageKeys.WIFI_POLICY_PENDING_RESTART, "false")
                 if (restoreService && pendingRestart && !isProxyActive()) {
-                    controller.start()
-                    notifySwitch(R.string.notification_wifi_policy_stop_leave)
+                    if (controller.start()) notifySwitch(R.string.notification_wifi_policy_stop_leave)
                 }
             }
 
@@ -295,8 +294,7 @@ class WifiPolicyMonitorService : Service() {
 
     private fun ensureDirectMode(notificationResId: Int? = null): Boolean {
         storage.putString(StorageKeys.WIFI_POLICY_RUNTIME_MODE, "direct")
-        if (!isProxyActive()) return false
-        return restartOrQueueModeRestart("direct", notificationResId)
+        return isProxyActive() && restartOrQueueModeRestart("direct", notificationResId)
     }
 
     private fun restartOrQueueModeRestart(mode: String, notificationResId: Int?): Boolean {
@@ -339,7 +337,7 @@ class WifiPolicyMonitorService : Service() {
     private fun restartRunningServiceForWifiMode(mode: String): Boolean {
         val status = ProxyServiceBridge.state.value
         if (status.state != ProxyState.Running) return false
-        controller.restart()
+        if (!controller.restart()) return false
         Log.i(TAG, "Restarted service for Wi-Fi policy mode=${mode.ifEmpty { "user" }}")
         return true
     }

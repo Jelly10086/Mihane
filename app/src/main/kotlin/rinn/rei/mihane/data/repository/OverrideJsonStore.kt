@@ -13,6 +13,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import rinn.rei.mihane.domain.model.ConfigurationOverride
 import rinn.rei.mihane.platform.ProfileFileManager
+import java.io.File
 
 /**
  * 用户 override 设置的持久化存储，路径 `files/mihomo/override.user.json`。
@@ -41,6 +42,10 @@ class OverrideJsonStore(
     private val writeLock = Mutex()
 
     fun load(): ConfigurationOverride = _state.value
+
+    internal fun writeValidationSnapshot(stage: File) {
+        File(stage, ".mishka/override.json").writeText(json.encodeToString(load()))
+    }
 
     fun save(override: ConfigurationOverride) {
         _state.value = override

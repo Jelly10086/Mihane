@@ -3,9 +3,20 @@ package rinn.rei.mihane.ui.screen.settings
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VpnKey
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -13,10 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.uwuaosp.compose.widget.preference.PreferenceRow
-import org.uwuaosp.compose.widget.preference.SettingsSectionHeader
-import org.uwuaosp.compose.widget.preference.SwitchPreferenceRow
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
 import rinn.rei.mihane.BuildConfig
 import rinn.rei.mihane.R
 import rinn.rei.mihane.platform.BootStartManager
@@ -26,15 +33,19 @@ import rinn.rei.mihane.platform.StorageKeys
 import rinn.rei.mihane.ui.component.CardItem
 import rinn.rei.mihane.ui.component.LocalPreferencePosition
 import rinn.rei.mihane.ui.component.groupedCardItems
-import rinn.rei.mihane.ui.component.material.MenuPreference
+import rinn.rei.mihane.ui.component.material.PreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsSectionHeader
+import rinn.rei.mihane.ui.component.material.SwitchPreferenceRow
+import rinn.rei.mihane.ui.navigation.Route
 import rinn.rei.mihane.ui.util.WideContentBox
 
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     bottomPadding: Dp = 0.dp,
+    selectedDetail: Route? = null,
     onNavigateVpnSettings: () -> Unit = {},
-    onNavigateRootSettings: () -> Unit = {},
     onNavigateNetworkSettings: () -> Unit = {},
     onNavigateMetaSettings: () -> Unit = {},
     onNavigateExternalControl: () -> Unit = {},
@@ -43,14 +54,11 @@ fun SettingsScreen(
     onNavigateWifiPolicy: () -> Unit = {},
     onNavigateThemeSettings: () -> Unit = {},
     onNavigateFileManager: () -> Unit = {},
-    onNavigateOverrides: () -> Unit = {},
     onNavigateBackup: () -> Unit = {},
     onNavigateAbout: () -> Unit = {},
     bootStartManager: BootStartManager? = null,
     storage: PlatformStorage? = null,
     onHideTaskCardChange: ((Boolean) -> Unit)? = null,
-    hasRootPermission: Boolean = false,
-    isProxyRunning: Boolean = false,
 ) {
     var isAutoStartEnabled by remember { mutableStateOf(bootStartManager?.isEnabled() ?: false) }
     var isAutoConnectEnabled by remember {
@@ -72,22 +80,6 @@ fun SettingsScreen(
     var isHideTaskCardEnabled by remember {
         mutableStateOf(storage?.getString(StorageKeys.HIDE_TASK_CARD, "false") == "true")
     }
-    var tunModeIndex by remember {
-        mutableIntStateOf(
-            when (storage?.getString(StorageKeys.TUN_MODE, "vpn")) {
-                "root_tun" -> 1
-                "root_tproxy" -> 2
-                else -> 0
-            }
-        )
-    }
-
-    val tunModeItems =
-        listOf(
-            stringResource(R.string.settings_tun_mode_vpn),
-            stringResource(R.string.settings_tun_mode_root_tun),
-            stringResource(R.string.settings_tun_mode_root_tproxy),
-        )
 
     SettingsCollapsingAppBarScaffold(
         title = stringResource(R.string.settings_title),
@@ -98,191 +90,119 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding =
                     PaddingValues(
-                        top = innerPadding.calculateTopPadding(),
+                        top = innerPadding.calculateTopPadding() + 4.dp,
                         start = sidePadding,
                         end = sidePadding,
-                        bottom = bottomPadding,
+                        bottom = bottomPadding + 16.dp,
                     ),
             ) {
                 item { SettingsSectionHeader(title = stringResource(R.string.settings_network)) }
                 groupedCardItems(
                     keyPrefix = "settings_network",
                     items =
-                        buildList {
-                            if (hasRootPermission) {
-                                add(
-                                    CardItem("tunMode") {
-                                        MenuPreference(
-                                            title = stringResource(R.string.settings_tun_mode),
-                                            summary =
-                                                when (tunModeIndex) {
-                                                    1 ->
-                                                        stringResource(
-                                                            R.string.settings_tun_root_tun_summary
-                                                        )
-                                                    2 ->
-                                                        stringResource(
-                                                            R.string
-                                                                .settings_tun_root_tproxy_summary
-                                                        )
-                                                    else ->
-                                                        stringResource(
-                                                            R.string.settings_tun_vpn_summary
-                                                        )
-                                                },
-                                            items = tunModeItems,
-                                            selectedIndex = tunModeIndex,
-                                            onSelectedIndexChange = { index ->
-                                                val mode =
-                                                    when (index) {
-                                                        1 -> "root_tun"
-                                                        2 -> "root_tproxy"
-                                                        else -> "vpn"
-                                                    }
-                                                storage?.putString(StorageKeys.TUN_MODE, mode)
-                                                tunModeIndex = index
-                                            },
-                                            enabled = !isProxyRunning,
-                                        )
-                                    }
+                        listOf(
+                            CardItem("vpnSettings") {
+                                PreferenceRow(
+                                    title = stringResource(R.string.settings_vpn_settings),
+                                    summary = stringResource(R.string.settings_vpn_summary),
+                                    icon = Icons.Rounded.VpnKey,
+                                    selected = selectedDetail is Route.VpnSettings,
+                                    onClick = onNavigateVpnSettings,
+                                    index = LocalPreferencePosition.current.first,
+                                    itemCount = LocalPreferencePosition.current.second,
                                 )
-                            }
-                            if (tunModeIndex == 0) {
-                                add(
-                                    CardItem("vpnSettings") {
-                                        PreferenceRow(
-                                            title = stringResource(R.string.settings_vpn_settings),
-                                            summary = stringResource(R.string.settings_vpn_summary),
-                                            onClick = onNavigateVpnSettings,
-                                            index = LocalPreferencePosition.current.first,
-                                            itemCount = LocalPreferencePosition.current.second,
-                                        )
-                                    }
+                            },
+                            CardItem("override") {
+                                PreferenceRow(
+                                    title = stringResource(R.string.settings_override_settings),
+                                    summary = stringResource(R.string.settings_override_summary),
+                                    icon = Icons.Rounded.Dns,
+                                    selected = selectedDetail is Route.NetworkSettings,
+                                    onClick = onNavigateNetworkSettings,
+                                    index = LocalPreferencePosition.current.first,
+                                    itemCount = LocalPreferencePosition.current.second,
                                 )
-                            }
-                            if (tunModeIndex == 1 || tunModeIndex == 2) {
-                                add(
-                                    CardItem("rootSettings") {
-                                        PreferenceRow(
-                                            title = stringResource(R.string.root_settings_title),
-                                            summary =
-                                                stringResource(R.string.root_settings_summary),
-                                            onClick = onNavigateRootSettings,
-                                            index = LocalPreferencePosition.current.first,
-                                            itemCount = LocalPreferencePosition.current.second,
-                                        )
-                                    }
+                            },
+                            CardItem("meta") {
+                                PreferenceRow(
+                                    title = stringResource(R.string.settings_meta_settings),
+                                    summary = stringResource(R.string.settings_meta_summary),
+                                    icon = Icons.Rounded.Tune,
+                                    selected = selectedDetail is Route.MetaSettings,
+                                    onClick = onNavigateMetaSettings,
+                                    index = LocalPreferencePosition.current.first,
+                                    itemCount = LocalPreferencePosition.current.second,
                                 )
-                            }
-                            add(
-                                CardItem("override") {
-                                    PreferenceRow(
-                                        title = stringResource(R.string.settings_override_settings),
-                                        summary =
-                                            stringResource(R.string.settings_override_summary),
-                                        onClick = onNavigateNetworkSettings,
-                                        index = LocalPreferencePosition.current.first,
-                                        itemCount = LocalPreferencePosition.current.second,
-                                    )
-                                }
-                            )
-                            add(
-                                CardItem("meta") {
-                                    PreferenceRow(
-                                        title = stringResource(R.string.settings_meta_settings),
-                                        summary = stringResource(R.string.settings_meta_summary),
-                                        onClick = onNavigateMetaSettings,
-                                        index = LocalPreferencePosition.current.first,
-                                        itemCount = LocalPreferencePosition.current.second,
-                                    )
-                                }
-                            )
-                            add(
-                                CardItem("externalControl") {
-                                    PreferenceRow(
-                                        title = stringResource(R.string.external_control_title),
-                                        summary =
-                                            stringResource(
-                                                R.string.settings_external_control_summary
-                                            ),
-                                        onClick = onNavigateExternalControl,
-                                        index = LocalPreferencePosition.current.first,
-                                        itemCount = LocalPreferencePosition.current.second,
-                                    )
-                                }
-                            )
-                            add(
-                                CardItem("automation") {
-                                    PreferenceRow(
-                                        title = stringResource(R.string.automation_title),
-                                        summary =
-                                            stringResource(R.string.settings_automation_summary),
-                                        onClick = onNavigateAutomation,
-                                        index = LocalPreferencePosition.current.first,
-                                        itemCount = LocalPreferencePosition.current.second,
-                                    )
-                                }
-                            )
-                            add(
-                                CardItem("appProxy") {
-                                    PreferenceRow(
-                                        title = stringResource(R.string.settings_app_proxy),
-                                        summary =
-                                            stringResource(R.string.settings_app_proxy_summary),
-                                        onClick = onNavigateAppProxy,
-                                        index = LocalPreferencePosition.current.first,
-                                        itemCount = LocalPreferencePosition.current.second,
-                                    )
-                                }
-                            )
-                            add(
-                                CardItem("wifiPolicy") {
-                                    PreferenceRow(
-                                        title = stringResource(R.string.settings_wifi_policy),
-                                        summary =
-                                            stringResource(R.string.settings_wifi_policy_summary),
-                                        onClick = onNavigateWifiPolicy,
-                                        index = LocalPreferencePosition.current.first,
-                                        itemCount = LocalPreferencePosition.current.second,
-                                    )
-                                }
-                            )
-                            add(
-                                CardItem("fileManager") {
-                                    PreferenceRow(
-                                        title = stringResource(R.string.settings_file_manager),
-                                        summary =
-                                            stringResource(R.string.settings_file_manager_summary),
-                                        onClick = onNavigateFileManager,
-                                        index = LocalPreferencePosition.current.first,
-                                        itemCount = LocalPreferencePosition.current.second,
-                                    )
-                                }
-                            )
-                            add(
-                                CardItem("overrides") {
-                                    PreferenceRow(
-                                        title = stringResource(R.string.settings_overrides),
-                                        summary =
-                                            stringResource(R.string.settings_overrides_summary),
-                                        onClick = onNavigateOverrides,
-                                        index = LocalPreferencePosition.current.first,
-                                        itemCount = LocalPreferencePosition.current.second,
-                                    )
-                                }
-                            )
-                            add(
-                                CardItem("backup") {
-                                    PreferenceRow(
-                                        title = stringResource(R.string.settings_backup),
-                                        summary = stringResource(R.string.settings_backup_summary),
-                                        onClick = onNavigateBackup,
-                                        index = LocalPreferencePosition.current.first,
-                                        itemCount = LocalPreferencePosition.current.second,
-                                    )
-                                }
-                            )
-                        },
+                            },
+                            CardItem("externalControl") {
+                                PreferenceRow(
+                                    title = stringResource(R.string.external_control_title),
+                                    summary =
+                                        stringResource(R.string.settings_external_control_summary),
+                                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                                    selected = selectedDetail is Route.ExternalControl,
+                                    onClick = onNavigateExternalControl,
+                                    index = LocalPreferencePosition.current.first,
+                                    itemCount = LocalPreferencePosition.current.second,
+                                )
+                            },
+                            CardItem("automation") {
+                                PreferenceRow(
+                                    title = stringResource(R.string.automation_title),
+                                    summary = stringResource(R.string.settings_automation_summary),
+                                    icon = Icons.Rounded.AutoAwesome,
+                                    selected = selectedDetail is Route.Automation,
+                                    onClick = onNavigateAutomation,
+                                    index = LocalPreferencePosition.current.first,
+                                    itemCount = LocalPreferencePosition.current.second,
+                                )
+                            },
+                            CardItem("appProxy") {
+                                PreferenceRow(
+                                    title = stringResource(R.string.settings_app_proxy),
+                                    summary = stringResource(R.string.settings_app_proxy_summary),
+                                    icon = Icons.Rounded.Apps,
+                                    selected = selectedDetail is Route.AppProxy,
+                                    onClick = onNavigateAppProxy,
+                                    index = LocalPreferencePosition.current.first,
+                                    itemCount = LocalPreferencePosition.current.second,
+                                )
+                            },
+                            CardItem("wifiPolicy") {
+                                PreferenceRow(
+                                    title = stringResource(R.string.settings_wifi_policy),
+                                    summary = stringResource(R.string.settings_wifi_policy_summary),
+                                    icon = Icons.Rounded.Wifi,
+                                    selected = selectedDetail is Route.WifiPolicy,
+                                    onClick = onNavigateWifiPolicy,
+                                    index = LocalPreferencePosition.current.first,
+                                    itemCount = LocalPreferencePosition.current.second,
+                                )
+                            },
+                            CardItem("fileManager") {
+                                PreferenceRow(
+                                    title = stringResource(R.string.settings_file_manager),
+                                    summary =
+                                        stringResource(R.string.settings_file_manager_summary),
+                                    icon = Icons.Rounded.Folder,
+                                    selected = selectedDetail is Route.FileManager,
+                                    onClick = onNavigateFileManager,
+                                    index = LocalPreferencePosition.current.first,
+                                    itemCount = LocalPreferencePosition.current.second,
+                                )
+                            },
+                            CardItem("backup") {
+                                PreferenceRow(
+                                    title = stringResource(R.string.settings_backup),
+                                    summary = stringResource(R.string.settings_backup_summary),
+                                    icon = Icons.Rounded.Backup,
+                                    selected = selectedDetail is Route.BackupRestore,
+                                    onClick = onNavigateBackup,
+                                    index = LocalPreferencePosition.current.first,
+                                    itemCount = LocalPreferencePosition.current.second,
+                                )
+                            },
+                        ),
                 )
                 item { SettingsSectionHeader(title = stringResource(R.string.settings_general)) }
                 groupedCardItems(
@@ -317,20 +237,14 @@ fun SettingsScreen(
                             }
                             add(
                                 CardItem("dynamicNotification") {
-                                    val isVpnMode = tunModeIndex == 0
                                     SwitchPreferenceRow(
                                         title =
                                             stringResource(R.string.settings_dynamic_notification),
                                         summary =
                                             stringResource(
-                                                if (isVpnMode)
-                                                    R.string.settings_dynamic_notification_summary
-                                                else
-                                                    R.string
-                                                        .settings_dynamic_notification_summary_root_unsupported
+                                                R.string.settings_dynamic_notification_summary
                                             ),
-                                        checked = isDynamicNotificationEnabled && isVpnMode,
-                                        enabled = isVpnMode,
+                                        checked = isDynamicNotificationEnabled,
                                         onCheckedChange = { checked ->
                                             storage?.putString(
                                                 StorageKeys.DYNAMIC_NOTIFICATION,
@@ -434,6 +348,8 @@ fun SettingsScreen(
                                     PreferenceRow(
                                         title = stringResource(R.string.settings_theme_title),
                                         summary = stringResource(R.string.settings_theme_summary),
+                                        icon = Icons.Rounded.Palette,
+                                        selected = selectedDetail is Route.ThemeSettings,
                                         onClick = onNavigateThemeSettings,
                                         index = LocalPreferencePosition.current.first,
                                         itemCount = LocalPreferencePosition.current.second,
@@ -446,6 +362,8 @@ fun SettingsScreen(
                                         title = stringResource(R.string.settings_about),
                                         summary =
                                             "${stringResource(R.string.app_name)} v${BuildConfig.VERSION_NAME}",
+                                        icon = Icons.Rounded.Info,
+                                        selected = selectedDetail is Route.About,
                                         onClick = onNavigateAbout,
                                         index = LocalPreferencePosition.current.first,
                                         itemCount = LocalPreferencePosition.current.second,

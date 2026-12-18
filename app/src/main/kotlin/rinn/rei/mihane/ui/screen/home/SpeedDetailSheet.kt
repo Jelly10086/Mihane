@@ -24,12 +24,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
-import org.uwuaosp.compose.widget.preference.CustomPreferenceRow
-import org.uwuaosp.compose.widget.scaffold.SettingsToolbarActionButton
 import rinn.rei.mihane.R
 import rinn.rei.mihane.ui.component.AppIcons
 import rinn.rei.mihane.ui.component.material.ContentSheet
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
 import rinn.rei.mihane.ui.component.material.LocalSheetDismiss
+import rinn.rei.mihane.ui.component.material.SettingsDimension
+import rinn.rei.mihane.ui.component.material.SettingsToolbarActionButton
 import rinn.rei.mihane.ui.theme.StatusColors
 import rinn.rei.mihane.ui.util.sheetContentSafePadding
 import rinn.rei.mihane.ui.util.sheetHeightTransition
@@ -100,11 +101,7 @@ private fun ConnectionRateCard(rate: ConnectionRate, modifier: Modifier = Modifi
     CustomPreferenceRow(modifier = modifier.fillMaxWidth()) {
         Column(
             Modifier.fillMaxWidth()
-                .padding(
-                    vertical =
-                        org.uwuaosp.compose.framework.theme.SettingsDimension
-                            .preferenceVerticalPadding
-                )
+                .padding(vertical = SettingsDimension.preferenceVerticalPadding)
         ) {
             Text(
                 text = rate.host,

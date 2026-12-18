@@ -32,10 +32,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import org.uwuaosp.compose.widget.expressive.SettingsActionButton
-import org.uwuaosp.compose.widget.preference.PreferenceRow
-import org.uwuaosp.compose.widget.preference.SettingsSectionHeader
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsActionButton
+import rinn.rei.mihane.ui.component.material.PreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsSectionHeader
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
 import rinn.rei.mihane.R
 import rinn.rei.mihane.data.bridge.AgeKeyPair
 import rinn.rei.mihane.data.bridge.MishkaCoreBridge
@@ -317,7 +317,7 @@ fun MetaSettingsScreen(viewModel: MetaSettingsViewModel, onBack: () -> Unit = {}
                                         showToast(copiedMsg)
                                     },
                                     style =
-                                        org.uwuaosp.compose.widget.expressive.SettingsButtonStyle
+                                        rinn.rei.mihane.ui.component.material.SettingsButtonStyle
                                             .Tonal,
                                 )
                                 SettingsActionButton(
@@ -330,7 +330,7 @@ fun MetaSettingsScreen(viewModel: MetaSettingsViewModel, onBack: () -> Unit = {}
                                         showToast(copiedMsg)
                                     },
                                     style =
-                                        org.uwuaosp.compose.widget.expressive.SettingsButtonStyle
+                                        rinn.rei.mihane.ui.component.material.SettingsButtonStyle
                                             .Tonal,
                                 )
                             }
@@ -339,7 +339,7 @@ fun MetaSettingsScreen(viewModel: MetaSettingsViewModel, onBack: () -> Unit = {}
                                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                                 onClick = { showAgeDialog = false },
                                 style =
-                                    org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Tonal,
+                                    rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Tonal,
                             )
                         }
                     }

@@ -16,9 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.uwuaosp.compose.widget.preference.CustomPreferenceRow
-import org.uwuaosp.compose.widget.preference.SwitchPreferenceRow
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
+import rinn.rei.mihane.ui.component.material.SwitchPreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
 import rinn.rei.mihane.R
 import rinn.rei.mihane.ui.component.CardItem
 import rinn.rei.mihane.ui.component.LocalPreferencePosition
@@ -67,7 +67,7 @@ fun AutomationScreen(viewModel: AutomationViewModel, onBack: () -> Unit = {}) {
                         Modifier.fillMaxWidth()
                             .padding(
                                 horizontal =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
+                                    rinn.rei.mihane.ui.component.material.SettingsDimension
                                         .pagePadding
                             )
                             .padding(bottom = 12.dp)
@@ -76,7 +76,7 @@ fun AutomationScreen(viewModel: AutomationViewModel, onBack: () -> Unit = {}) {
                         Modifier.fillMaxWidth()
                             .padding(
                                 vertical =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
+                                    rinn.rei.mihane.ui.component.material.SettingsDimension
                                         .preferenceVerticalPadding
                             )
                     ) {

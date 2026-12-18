@@ -46,10 +46,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.uwuaosp.compose.widget.expressive.SettingsActionButton
-import org.uwuaosp.compose.widget.preference.CustomPreferenceRow
-import org.uwuaosp.compose.widget.preference.SettingsSectionHeader
-import org.uwuaosp.compose.widget.scaffold.SettingsToolbarActionButton
+import rinn.rei.mihane.ui.component.material.SettingsActionButton
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsSectionHeader
+import rinn.rei.mihane.ui.component.material.SettingsToolbarActionButton
 import rinn.rei.mihane.R
 import rinn.rei.mihane.domain.model.ConnectionInfo
 import rinn.rei.mihane.ui.component.AppIcons
@@ -193,11 +193,11 @@ fun ConnectionScreen(viewModel: ConnectionViewModel, onBack: () -> Unit = {}) {
                     SettingsActionButton(
                         label = stringResource(R.string.common_cancel),
                         onClick = { showCloseAllDialog = false },
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                     SettingsActionButton(
                         label = stringResource(R.string.common_confirm),
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                         onClick = {
                             viewModel.closeAllConnections()
                             showCloseAllDialog = false
@@ -227,7 +227,7 @@ private fun StatsCard(connectionCount: Int, uploadTotal: Long, downloadTotal: Lo
             Modifier.fillMaxWidth()
                 .padding(
                     vertical =
-                        org.uwuaosp.compose.framework.theme.SettingsDimension
+                        rinn.rei.mihane.ui.component.material.SettingsDimension
                             .preferenceVerticalPadding
                 )
         ) {
@@ -276,7 +276,7 @@ private fun ConnectionItem(connection: ConnectionInfo, onClose: () -> Unit) {
         modifier =
             Modifier.fillMaxWidth()
                 .padding(
-                    horizontal = org.uwuaosp.compose.framework.theme.SettingsDimension.pagePadding
+                    horizontal = rinn.rei.mihane.ui.component.material.SettingsDimension.pagePadding
                 )
                 .padding(bottom = 12.dp)
     ) {
@@ -284,7 +284,7 @@ private fun ConnectionItem(connection: ConnectionInfo, onClose: () -> Unit) {
             Modifier.fillMaxWidth()
                 .padding(
                     vertical =
-                        org.uwuaosp.compose.framework.theme.SettingsDimension
+                        rinn.rei.mihane.ui.component.material.SettingsDimension
                             .preferenceVerticalPadding
                 )
         ) {

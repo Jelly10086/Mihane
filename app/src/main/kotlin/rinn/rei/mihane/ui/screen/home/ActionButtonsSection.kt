@@ -62,7 +62,7 @@ internal fun ProxyPowerMenu(
                 onReload()
             },
             icon = { Icon(AppIcons.Refresh, null) },
-            text = { Text(stringResource(R.string.home_reload)) },
+            text = { Text(stringResource(R.string.common_refresh)) },
         )
         FloatingActionButtonMenuItem(
             onClick = {

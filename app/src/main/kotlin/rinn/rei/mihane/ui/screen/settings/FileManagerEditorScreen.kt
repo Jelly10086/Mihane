@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.uwuaosp.compose.widget.preference.CustomPreferenceRow
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
 import rinn.rei.mihane.R
 import rinn.rei.mihane.data.bridge.MishkaCoreBridge
 import rinn.rei.mihane.platform.ProfileFileManager
@@ -69,40 +69,28 @@ fun FileManagerEditorScreen(
         showBackButton = true,
         onNavigateUp = onBack,
         actions = {
-            val canSave = controller.isModified && !isSaving && fileManager != null
+            val canSave = controller.isModified && !isSaving && subscriptionViewModel != null
             FilledTonalIconButton(
                 enabled = canSave,
                 onClick = onSave@{
-                        if (fileManager == null) return@onSave
-                        // 版本号与文本必须同刻捕获：校验期间的继续编辑不能被 markSaved 误吞
+                        if (subscriptionViewModel == null) return@onSave
                         val version = controller.documentVersion
                         val newContent = controller.getText(controller.lineEnding)
-                        // 取被编辑订阅的自定义 UA：校验阶段也走 in-process bridge，需要复用同一 UA
-                        // 否则 GeoIP/provider 缺失时下载会用默认 UA 触发服务端拦截
-                        val userAgent =
-                            subscriptionViewModel.uiState.value.subscriptions
-                                .find { it.id == uuid }
-                                ?.userAgent
-                                .orEmpty()
                         isSaving = true
                         scope.launch {
-                            val err = runCatching {
-                                saveWithValidation(
-                                    fileManager = fileManager,
+                            val result = runCatching {
+                                subscriptionViewModel.saveEditedFile(
                                     uuid = uuid,
                                     relativePath = relativePath,
-                                    newContent = newContent,
-                                    userAgent = userAgent,
+                                    content = newContent,
+                                    validateYaml = isYamlPath(relativePath),
                                 )
                             }
                             isSaving = false
-                            err.onSuccess { errMsg ->
-                                    if (errMsg == null) {
-                                        controller.markSaved(version)
-                                        showToast(savedMessage)
-                                    } else {
-                                        showToast(saveFailedFormat.format(errMsg), long = true)
-                                    }
+                            result
+                                .onSuccess {
+                                    controller.markSaved(version)
+                                    showToast(savedMessage)
                                 }
                                 .onFailure { t ->
                                     showToast(
@@ -139,7 +127,7 @@ fun FileManagerEditorScreen(
                     Modifier.fillMaxWidth()
                         .padding(
                             horizontal =
-                                org.uwuaosp.compose.framework.theme.SettingsDimension.pagePadding
+                                rinn.rei.mihane.ui.component.material.SettingsDimension.pagePadding
                         )
                         .padding(bottom = 12.dp)
             ) {
@@ -147,7 +135,7 @@ fun FileManagerEditorScreen(
                     Modifier.fillMaxWidth()
                         .padding(
                             vertical =
-                                org.uwuaosp.compose.framework.theme.SettingsDimension
+                                rinn.rei.mihane.ui.component.material.SettingsDimension
                                     .preferenceVerticalPadding
                         )
                 ) {
@@ -201,40 +189,3 @@ private fun isJavaScriptPath(path: String): Boolean =
     path.endsWith(".js", ignoreCase = true) ||
         path.endsWith(".mjs", ignoreCase = true) ||
         path.endsWith(".cjs", ignoreCase = true)
-
-// 仅校验 YAML（config.yaml / .yml / .yaml），其他文件直接写盘。返回 null 表示通过。
-private suspend fun saveWithValidation(
-    fileManager: ProfileFileManager,
-    uuid: String,
-    relativePath: String,
-    newContent: String,
-    userAgent: String,
-): String? =
-    withContext(Dispatchers.IO) {
-        if (!isYamlPath(relativePath)) {
-            fileManager.writeImportedFile(uuid, relativePath, newContent)
-            return@withContext null
-        }
-        val original = fileManager.readImportedFile(uuid, relativePath)
-        fileManager.writeImportedFile(uuid, relativePath, newContent)
-        val workDir = fileManager.getImportedDir(uuid)
-        val err =
-            runCatching {
-                    MishkaCoreBridge.fetchAndValid(
-                        workDir = workDir,
-                        url = "",
-                        force = false,
-                        httpProxy = null,
-                        userAgent = userAgent,
-                        // imported/ 下的 config 已在导入时解密为明文，重校验无需 age 密钥
-                        ageSecretKey = "",
-                        onProgress = {},
-                    )
-                }
-                .exceptionOrNull()
-                ?.message
-        if (err != null && original != null) {
-            fileManager.writeImportedFile(uuid, relativePath, original)
-        }
-        err
-    }

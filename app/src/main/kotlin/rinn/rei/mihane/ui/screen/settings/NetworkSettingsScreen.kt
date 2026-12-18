@@ -26,10 +26,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.uwuaosp.compose.widget.expressive.SettingsActionButton
-import org.uwuaosp.compose.widget.preference.PreferenceRow
-import org.uwuaosp.compose.widget.preference.SettingsSectionHeader
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsActionButton
+import rinn.rei.mihane.ui.component.material.PreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsSectionHeader
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
 import rinn.rei.mihane.R
 import rinn.rei.mihane.domain.model.ConfigurationOverride
 import rinn.rei.mihane.domain.model.DnsOverride
@@ -144,34 +144,6 @@ fun NetworkSettingsScreen(viewModel: NetworkSettingsViewModel, onBack: () -> Uni
                                 itemCount = LocalPreferencePosition.current.second,
                             )
                         },
-                        CardItem("redir") {
-                            val redirPortTitle = stringResource(R.string.network_redir_port)
-                            PreferenceRow(
-                                title = redirPortTitle,
-                                summary = portSummary(uiState.redirPort),
-                                onClick = {
-                                    openPortDialog(redirPortTitle, uiState.redirPort) { v ->
-                                        updateTop { it.copy(redirPort = v) }
-                                    }
-                                },
-                                index = LocalPreferencePosition.current.first,
-                                itemCount = LocalPreferencePosition.current.second,
-                            )
-                        },
-                        CardItem("tproxy") {
-                            val tproxyPortTitle = stringResource(R.string.network_tproxy_port)
-                            PreferenceRow(
-                                title = tproxyPortTitle,
-                                summary = portSummary(uiState.tproxyPort),
-                                onClick = {
-                                    openPortDialog(tproxyPortTitle, uiState.tproxyPort) { v ->
-                                        updateTop { it.copy(tproxyPort = v) }
-                                    }
-                                },
-                                index = LocalPreferencePosition.current.first,
-                                itemCount = LocalPreferencePosition.current.second,
-                            )
-                        },
                         CardItem("mixed") {
                             val mixedPortTitle = stringResource(R.string.network_mixed_port)
                             PreferenceRow(
@@ -245,22 +217,6 @@ fun NetworkSettingsScreen(viewModel: NetworkSettingsViewModel, onBack: () -> Uni
                                 title = stringResource(R.string.network_dns_enable),
                                 value = dns?.enable,
                                 onValueChange = { v -> updateDns { it.copy(enable = v) } },
-                            )
-                        },
-                        CardItem("listen") {
-                            val dnsListenTitle = stringResource(R.string.network_dns_listen_title)
-                            PreferenceRow(
-                                title = stringResource(R.string.network_dns_listen),
-                                summary =
-                                    dns?.listen ?: stringResource(R.string.common_not_modified),
-                                onClick = {
-                                    openStringDialog(dnsListenTitle, dns?.listen) { v ->
-                                        updateDns { it.copy(listen = v) }
-                                    }
-                                },
-                                enabled = dnsSubEnabled,
-                                index = LocalPreferencePosition.current.first,
-                                itemCount = LocalPreferencePosition.current.second,
                             )
                         },
                         CardItem("ipv6") {
@@ -460,16 +416,16 @@ private fun PortEditDialog(
                             onReset()
                             onDismiss()
                         },
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                     SettingsActionButton(
                         label = stringResource(R.string.common_cancel),
                         onClick = onDismiss,
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                     SettingsActionButton(
                         label = stringResource(R.string.common_confirm),
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                         onClick = {
                             val port = textState.text.toString().toIntOrNull()
                             if (port != null && port in 0..65535) {
@@ -486,8 +442,6 @@ private fun PortEditDialog(
                     Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Text(stringResource(R.string.network_port_zero_hint))
-
                     FormField(
                         state = textState,
                         modifier = Modifier.fillMaxWidth(),
@@ -523,16 +477,16 @@ private fun StringEditDialog(
                             onReset()
                             onDismiss()
                         },
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                     SettingsActionButton(
                         label = stringResource(R.string.common_cancel),
                         onClick = onDismiss,
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                     SettingsActionButton(
                         label = stringResource(R.string.common_confirm),
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                         onClick = {
                             val value = textState.text.toString().trim()
                             onConfirm(value.ifEmpty { null })

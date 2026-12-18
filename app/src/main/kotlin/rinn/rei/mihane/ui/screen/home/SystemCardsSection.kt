@@ -36,107 +36,106 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
-import org.uwuaosp.compose.framework.theme.SettingsDimension
-import org.uwuaosp.compose.widget.preference.CustomPreferenceRow
-import org.uwuaosp.compose.widget.scaffold.SettingsToolbarActionButton
 import rinn.rei.mihane.R
 import rinn.rei.mihane.platform.NetworkAddressType
 import rinn.rei.mihane.ui.component.AppIcons
 import rinn.rei.mihane.ui.component.material.ContentSheet
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
 import rinn.rei.mihane.ui.component.material.LocalSheetDismiss
+import rinn.rei.mihane.ui.component.material.SettingsDimension
+import rinn.rei.mihane.ui.component.material.SettingsToolbarActionButton
 import rinn.rei.mihane.ui.component.material.shapeBackground
 import rinn.rei.mihane.ui.util.sheetContentSafePadding
 import rinn.rei.mihane.ui.util.sheetHeightTransition
 import rinn.rei.mihane.util.FormatUtils
 import rinn.rei.mihane.util.formatIsoTimeRelative
-import rinn.rei.mihane.viewmodel.MemorySnapshot
 import rinn.rei.mihane.viewmodel.ProviderTrafficInfo
 import rinn.rei.mihane.viewmodel.SystemInfoSnapshot
 
 /** 「概览」分组第二行：本机 IP / 网卡 + 系统占用；标题由 [overviewCardsSection] 的第一行统一给出 */
 fun LazyListScope.systemCardsSection(
-    memory: MemorySnapshot = MemorySnapshot(),
     systemInfo: SystemInfoSnapshot = SystemInfoSnapshot(),
 ) {
     item(key = "system_cards") {
-        HomeCardPair(
-            modifier =
-                Modifier.fillMaxWidth()
-                    .padding(
-                        horizontal = HomeContentPadding,
-                        vertical = SettingsDimension.sectionSpacing,
-                    ),
-            first = { cardModifier ->
-                CustomPreferenceRow(modifier = cardModifier) {
-                    Column(
-                        Modifier.fillMaxWidth()
-                            .padding(
-                                vertical =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
-                                        .preferenceVerticalPadding
-                            )
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "IP",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            BadgeLabel(
-                                when (systemInfo.addressType) {
-                                    NetworkAddressType.Unknown -> "--"
-                                    NetworkAddressType.Tun -> "TUN"
-                                    NetworkAddressType.Lan -> "LAN"
-                                    NetworkAddressType.Wan -> "WAN"
-                                }
-                            )
-                        }
-                        InfoRow(
-                            stringResource(R.string.home_address),
-                            systemInfo.localIp,
-                            Modifier.padding(top = 8.dp),
-                        )
-                        InfoRow(
-                            stringResource(R.string.home_interface),
-                            systemInfo.interfaceName,
-                            Modifier.padding(top = 4.dp),
-                        )
-                    }
-                }
-            },
-            second = { cardModifier ->
-                CustomPreferenceRow(modifier = cardModifier) {
-                    Column(
-                        Modifier.fillMaxWidth()
-                            .padding(
-                                vertical =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
-                                        .preferenceVerticalPadding
-                            )
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.home_system),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            BadgeLabel("SYS")
-                        }
-                        InfoRow("CPU", systemInfo.cpuUsage, Modifier.padding(top = 8.dp))
-                        InfoRow("RAM", memory.ramUsage, Modifier.padding(top = 4.dp))
-                    }
-                }
-            },
-        )
+        SystemCardsContent(systemInfo = systemInfo, horizontalPadding = HomeContentPadding)
     }
+}
+
+@Composable
+internal fun SystemCardsContent(
+    systemInfo: SystemInfoSnapshot = SystemInfoSnapshot(),
+    horizontalPadding: androidx.compose.ui.unit.Dp = HomeContentPadding,
+) {
+    HomeCardPair(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
+        first = { cardModifier ->
+            CustomPreferenceRow(modifier = cardModifier) {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .padding(vertical = SettingsDimension.preferenceVerticalPadding)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "IP",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        BadgeLabel(
+                            when (systemInfo.addressType) {
+                                NetworkAddressType.Unknown -> "--"
+                                NetworkAddressType.Tun -> "TUN"
+                            }
+                        )
+                    }
+                    InfoRow(
+                        stringResource(R.string.home_address),
+                        systemInfo.localIp,
+                        Modifier.padding(top = 8.dp),
+                    )
+                    InfoRow(
+                        stringResource(R.string.home_interface),
+                        systemInfo.interfaceName,
+                        Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
+        },
+        second = { cardModifier ->
+            CustomPreferenceRow(modifier = cardModifier) {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .padding(vertical = SettingsDimension.preferenceVerticalPadding)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.home_app_process),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        BadgeLabel("SYS")
+                    }
+                    InfoRow(
+                        stringResource(R.string.home_cpu_one_core),
+                        systemInfo.cpuUsage,
+                        Modifier.padding(top = 8.dp),
+                    )
+                    InfoRow(
+                        stringResource(R.string.home_memory_pss),
+                        systemInfo.memoryPss,
+                        Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
+        },
+    )
 }
 
 @Composable
@@ -312,11 +311,7 @@ private fun TrafficDetailPanel(
     CustomPreferenceRow(modifier = Modifier.fillMaxWidth()) {
         Column(
             Modifier.fillMaxWidth()
-                .padding(
-                    vertical =
-                        org.uwuaosp.compose.framework.theme.SettingsDimension
-                            .preferenceVerticalPadding
-                )
+                .padding(vertical = SettingsDimension.preferenceVerticalPadding)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),

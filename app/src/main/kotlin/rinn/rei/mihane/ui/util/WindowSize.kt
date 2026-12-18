@@ -18,35 +18,48 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import rinn.rei.mihane.ui.component.material.SettingsContent
+import rinn.rei.mihane.ui.component.material.SettingsDimension
 import rinn.rei.mihane.ui.theme.LocalPlatformDensity
 
-/** 宽屏阈值：窗口宽度达到此值时启用侧边导航栏与内容居中（平板、横屏、展开态折叠屏、桌面）。 */
+/** 宽屏阈值：窗口宽度达到此值时启用 MD3E 侧边导航栏与紧凑顶栏（平板、横屏、展开态折叠屏、桌面）。 */
 private val WideScreenMinWidth = 600.dp
 
-/** 宽屏下内容的最大宽度，超出后两侧留白居中，避免超宽窗口下卡片被过度拉伸。 */
-val MaxContentWidth: Dp = org.uwuaosp.compose.framework.theme.SettingsDimension.contentMaxWidth
+/** 双栏阈值：窗口宽度达到此值时启用 HyperOS / MD3E 列表-详情双栏（Settings）与双列仪表盘（Home）。 */
+private val DualPaneMinWidth = 760.dp
 
-/** 当前窗口是否达到宽屏尺寸。宽屏切换到 Expressive 侧栏与 SDK 页面骨架。 */
+/** 单栏可读页面最大宽度，避免超宽窗口下表单与详情项被过度拉伸。 */
+val MaxContentWidth: Dp = SettingsDimension.contentMaxWidth
+
+/** 多列看板页面最大宽度。 */
+val WideDashboardMaxWidth: Dp = SettingsDimension.wideContentMaxWidth
+
 @Composable
-fun rememberIsWideScreen(): Boolean {
+fun rememberWindowWidthDp(): Dp {
     val containerSize = LocalWindowInfo.current.containerSize
     val density = LocalPlatformDensity.current ?: LocalDensity.current
-    return with(density) { containerSize.width.toDp() >= WideScreenMinWidth }
+    return with(density) { containerSize.width.toDp() }
 }
 
-/** 内容宽度由SDK按实际窗口约束限制，列表保留自己的滚动状态 */
+/** 当前窗口是否达到宽屏尺寸（>= 600dp）。 */
 @Composable
-fun WideContentBox(modifier: Modifier = Modifier, content: @Composable (sidePadding: Dp) -> Unit) {
-    org.uwuaosp.compose.widget.ui.SettingsContent(modifier = modifier.fillMaxSize()) {
-        content(0.dp)
-    }
+fun rememberIsWideScreen(): Boolean = rememberWindowWidthDp() >= WideScreenMinWidth
+
+/** 当前窗口是否达到双栏尺寸（>= 760dp）。 */
+@Composable
+fun rememberIsDualPane(): Boolean = rememberWindowWidthDp() >= DualPaneMinWidth
+
+/** 内容宽度按实际窗口约束限制，列表保留自己的滚动状态。 */
+@Composable
+fun WideContentBox(
+    modifier: Modifier = Modifier,
+    maxWidth: Dp = MaxContentWidth,
+    content: @Composable (sidePadding: Dp) -> Unit,
+) {
+    SettingsContent(modifier = modifier.fillMaxSize(), maxWidth = maxWidth) { content(0.dp) }
 }
 
-/**
- * 为内容补上水平方向（起始 + 末尾）的屏幕缺口 / 侧边导航栏 inset padding。二级页 Scaffold 内容默认 只吃了顶部 inset，横屏遇到侧边刘海 / 挖孔 /
- * 手势条时内容会压到缺口下——在内容根容器加此 modifier 让内容避开。竖屏或无侧边缺口时 inset 为 0、等同无操作。顶栏由 `TopAppBar` 自己的
- * `defaultWindowInsetsPadding` 处理，与此互不重叠。
- */
+/** 为内容补上水平方向（起始 + 末尾）的屏幕缺口 / 侧边导航栏 inset padding。 */
 @Composable
 fun Modifier.horizontalCutoutPadding(): Modifier =
     windowInsetsPadding(
@@ -68,10 +81,11 @@ fun Modifier.sheetHeightTransition(): Modifier =
 /** Secondary pages have no navigation rail; keep their rows inside a readable window width. */
 @Composable
 fun readableContentPadding(
-    insets: androidx.compose.foundation.layout.PaddingValues
+    insets: androidx.compose.foundation.layout.PaddingValues,
+    maxWidth: Dp = MaxContentWidth,
 ): androidx.compose.foundation.layout.PaddingValues {
     val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-    val side = ((width - MaxContentWidth) / 2).coerceAtLeast(0.dp)
+    val side = ((width - maxWidth) / 2).coerceAtLeast(0.dp)
     val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
     return androidx.compose.foundation.layout.PaddingValues(
         start = maxOf(side, insets.calculateStartPadding(direction)),

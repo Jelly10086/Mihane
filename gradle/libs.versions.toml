@@ -1,45 +1,36 @@
 [versions]
-agp = "9.4.1"
+agp = "9.5.3"
 androidx-activity = "1.13.0"
 androidx-core = "1.18.0"
 androidx-benchmark = "1.5.0"
-androidx-lifecycle = "2.11.0"
+androidx-lifecycle = "2.11.1"
 androidx-navigationevent = "1.2.0"
 androidx-profileinstaller = "1.4.1"
 androidx-splashscreen = "1.2.0"
 androidx-test-junit = "1.3.0"
-androidx-uiautomator = "2.4.0"
+androidx-uiautomator = "2.4.1"
+compose = "1.12.0-alpha01"
 hiddenapibypass = "6.2"
 koin = "4.2.2"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinx-collections-immutable = "0.5.2"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
-kotlinx-serialization = "1.12.0"
-ksp = "2.3.9"
-ktor = "3.6.0"
+kotlinx-serialization = "1.13.0"
+ksp = "2.3.13"
+ktor = "3.6.2"
+material-color-utilities = "5.0.1"
 material-icons-extended = "1.7.8"
-compose = "1.12.0-alpha01"
 material3 = "1.5.0-alpha16"
 navigation3 = "1.2.1"
-material-color-utilities = "5.0.1"
 quickie = "1.12.0"
 room3 = "3.0.3"
 sqlite = "2.7.1"
 
 [libraries]
-androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
-compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
-compose-animation = { module = "androidx.compose.animation:animation", version.ref = "compose" }
-compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "compose" }
-material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
-material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "material-color-utilities" }
-
 androidx-activity = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidx-benchmark" }
+androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "androidx-splashscreen" }
 androidx-lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidx-lifecycle" }
@@ -50,6 +41,11 @@ androidx-room3-runtime = { module = "androidx.room3:room3-runtime", version.ref 
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 androidx-test-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-test-junit" }
 androidx-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "androidx-uiautomator" }
+compose-animation = { module = "androidx.compose.animation:animation", version.ref = "compose" }
+compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
+compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
+compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "compose" }
+compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "compose" }
 hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenapibypass" }
 koin-android = { module = "io.insert-koin:koin-android" }
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin" }
@@ -63,7 +59,11 @@ ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-websockets = { module = "io.ktor:ktor-client-websockets", version.ref = "ktor" }
 ktor-serialization-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "material-color-utilities" }
 material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "material-icons-extended" }
+material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
+navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
+navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 quickie-bundled = { module = "io.github.g00fy2.quickie:quickie-bundled", version.ref = "quickie" }
 scripta-editor = { module = "scripta:editor" }
 

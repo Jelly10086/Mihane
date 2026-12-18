@@ -1,9 +1,16 @@
 package rinn.rei.mihane.ui.screen.home
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -14,19 +21,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.uwuaosp.compose.framework.theme.SettingsDimension
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
-import org.uwuaosp.compose.widget.ui.SettingsContent
 import rinn.rei.mihane.R
+import rinn.rei.mihane.platform.StartupProgress
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsContent
+import rinn.rei.mihane.ui.component.material.SettingsDimension
+import rinn.rei.mihane.ui.util.WideDashboardMaxWidth
+import rinn.rei.mihane.ui.util.rememberIsDualPane
 import rinn.rei.mihane.util.formatUptime
 import rinn.rei.mihane.viewmodel.HomeUiState
 import rinn.rei.mihane.viewmodel.HomeViewModel
-import rinn.rei.mihane.viewmodel.MemorySnapshot
 import rinn.rei.mihane.viewmodel.SpeedSnapshot
 import rinn.rei.mihane.viewmodel.SystemInfoSnapshot
 
@@ -48,20 +56,17 @@ fun HomeScreen(
     onSwitchMode: (String) -> Unit = {},
     onSwitchTunStack: (String) -> Unit = {},
 ) {
-
-    // 高频字段拆成独立 Flow：1Hz 推送仍会重组 HomeScreen 本体与 LazyColumn 的 content lambda，
-    // 但只有拿到新值的那个 Section 参数变了，其余全部 skip，实际重绘收在对应 Section 内
     val speed by
         (viewModel?.speedState?.collectAsStateWithLifecycle()
             ?: remember { mutableStateOf(SpeedSnapshot()) })
-    val memory by
-        (viewModel?.memoryState?.collectAsStateWithLifecycle()
-            ?: remember { mutableStateOf(MemorySnapshot()) })
     val systemInfo by
         (viewModel?.systemInfoState?.collectAsStateWithLifecycle()
             ?: remember { mutableStateOf(SystemInfoSnapshot()) })
     val uptimeSeconds by
         (viewModel?.uptimeState?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(-1L) })
+    val startupProgress by
+        (viewModel?.startupProgress?.collectAsStateWithLifecycle()
+            ?: remember { mutableStateOf<StartupProgress?>(null) })
     val uptime = formatUptime(uptimeSeconds)
 
     var showSubscriptionTraffic by rememberSaveable { mutableStateOf(false) }
@@ -70,61 +75,102 @@ fun HomeScreen(
         (viewModel?.topConnectionRates?.collectAsStateWithLifecycle()
             ?: remember { mutableStateOf(null) })
 
-    // WS 订阅只在详情打开期间存续，理由见 startConnectionRateTracking
     if (showSpeedDetail) {
         DisposableEffect(viewModel) {
             viewModel?.startConnectionRateTracking()
             onDispose { viewModel?.stopConnectionRateTracking() }
         }
     }
-    // 代理停止后不会再有快照可差分，速率被重置回「未就绪」，留着详情只会无限转圈
     LaunchedEffect(uiState.isRunning) { if (!uiState.isRunning) showSpeedDetail = false }
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        val useSideGutter =
-            LocalConfiguration.current.smallestScreenWidthDp >= 600 && maxWidth >= 600.dp
-        val compactHeight = maxHeight < 480.dp
-        val sideGutter = if (useSideGutter) 88.dp else 0.dp
-        // SettingsContent centers its capped column inside the remaining width.
-        val trailingContentSpace =
-            ((maxWidth - sideGutter - SettingsDimension.contentMaxWidth) / 2).coerceAtLeast(0.dp)
-        val tabletMenuBottom =
-            (bottomPadding - FloatingToolbarDefaults.ContainerSize + 16.dp).coerceAtLeast(0.dp)
-        val powerMenu: @Composable (Modifier) -> Unit = { menuModifier ->
-            ProxyPowerMenu(
-                onRestart,
-                onStop,
-                onReload,
-                onStartProxy,
-                uiState.isRunning,
-                uiState.isStarting,
-                uiState.isStopping,
-                menuModifier,
-            )
-        }
-        SettingsContent(Modifier.fillMaxSize().padding(end = sideGutter)) {
-            Box(Modifier.fillMaxSize()) {
-                SettingsCollapsingAppBarScaffold(
-                    title = stringResource(R.string.home_title),
-                    startCollapsed = compactHeight,
+    val isDualPane = rememberIsDualPane()
+
+    Box(modifier.fillMaxSize()) {
+        SettingsCollapsingAppBarScaffold(
+            title = stringResource(R.string.home_title),
+            modifier = Modifier.fillMaxSize(),
+        ) { innerPadding ->
+            if (isDualPane) {
+                SettingsContent(
                     modifier = Modifier.fillMaxSize(),
-                ) { innerPadding ->
+                    maxWidth = WideDashboardMaxWidth,
+                ) {
+                    Row(
+                        modifier =
+                            Modifier.fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(
+                                    top = innerPadding.calculateTopPadding() + 8.dp,
+                                    bottom = bottomPadding + 96.dp,
+                                    start = HomeContentPadding,
+                                    end = HomeContentPadding,
+                                ),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            StatusContent(
+                                state = uiState,
+                                uptime = uptime,
+                                startupProgress = startupProgress,
+                                onSwitchMode = onSwitchMode,
+                                onSwitchTunStack = onSwitchTunStack,
+                                horizontalPadding = 0.dp,
+                            )
+                            LatencyContent(
+                                state = uiState,
+                                onTestLatency = onTestLatency,
+                                horizontalPadding = 0.dp,
+                            )
+                            QuickEntriesContent(
+                                onNavigateLog = onNavigateLog,
+                                onNavigateProvider = onNavigateProvider,
+                                onNavigateConnection = onNavigateConnection,
+                                onNavigateDnsQuery = onNavigateDnsQuery,
+                                horizontalPadding = 0.dp,
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            OverviewCardsContent(
+                                speed = speed,
+                                state = uiState,
+                                showHeader = false,
+                                horizontalPadding = 0.dp,
+                                onSpeedClick = { showSpeedDetail = true },
+                                onSubscriptionClick = {
+                                    showSubscriptionTraffic = true
+                                    viewModel?.refreshProviderTraffic()
+                                },
+                            )
+                            SystemCardsContent(
+                                systemInfo = systemInfo,
+                                horizontalPadding = 0.dp,
+                            )
+                        }
+                    }
+                }
+            } else {
+                SettingsContent(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding =
                             PaddingValues(
-                                top = innerPadding.calculateTopPadding(),
-                                bottom = bottomPadding + 88.dp,
-                                start = 0.dp,
-                                end = 0.dp,
+                                top = innerPadding.calculateTopPadding() + 4.dp,
+                                bottom = bottomPadding + 96.dp,
                             ),
                     ) {
                         statusSection(
                             state = uiState,
                             uptime = uptime,
+                            startupProgress = startupProgress,
                             onSwitchMode = onSwitchMode,
                             onSwitchTunStack = onSwitchTunStack,
-                            isTabletLayout = useSideGutter,
                         )
                         overviewCardsSection(
                             speed = speed,
@@ -135,10 +181,9 @@ fun HomeScreen(
                                 viewModel?.refreshProviderTraffic()
                             },
                         )
-                        systemCardsSection(memory = memory, systemInfo = systemInfo)
+                        systemCardsSection(systemInfo = systemInfo)
                         latencySection(uiState, onTestLatency)
                         quickEntriesSection(
-                            isRunning = uiState.isRunning,
                             onNavigateLog = onNavigateLog,
                             onNavigateProvider = onNavigateProvider,
                             onNavigateConnection = onNavigateConnection,
@@ -146,24 +191,24 @@ fun HomeScreen(
                         )
                     }
                 }
-
-                if (!useSideGutter) {
-                    powerMenu(
-                        Modifier.align(Alignment.BottomEnd)
-                            .padding(end = HomeContentPadding - 16.dp, bottom = bottomPadding)
-                    )
-                }
             }
         }
-        if (useSideGutter) {
-            powerMenu(
+
+        ProxyPowerMenu(
+            onRestart = onRestart,
+            onStop = onStop,
+            onReload = onReload,
+            onStart = onStartProxy,
+            isRunning = uiState.isRunning,
+            isStarting = uiState.isStarting,
+            isStopping = uiState.isStopping,
+            modifier =
                 Modifier.align(Alignment.BottomEnd)
                     .padding(
-                        end = trailingContentSpace + HomeContentPadding - 16.dp,
-                        bottom = tabletMenuBottom,
-                    )
-            )
-        }
+                        end = SettingsDimension.pagePadding - 8.dp,
+                        bottom = bottomPadding + 8.dp,
+                    ),
+        )
     }
 
     SpeedDetailSheet(

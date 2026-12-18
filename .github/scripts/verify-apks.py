@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
 ABIS = {"arm64-v8a": (2, 183), "armeabi-v7a": (1, 40), "x86_64": (2, 62), "x86": (1, 3)}
-NATIVE_LIBS = {"libmihomo.so", "libmishka.so", "libmishka_jni.so", "libmihomo_runner.so"}
+NATIVE_LIBS = {"libmihomo.so", "libmishka_jni.so"}
 
 
 def main() -> None:

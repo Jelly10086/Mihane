@@ -31,13 +31,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.uwuaosp.compose.widget.expressive.SettingsActionButton
-import org.uwuaosp.compose.widget.preference.CustomPreferenceRow
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
-import org.uwuaosp.compose.widget.scaffold.SettingsToolbarActionButton
 import rinn.rei.mihane.R
 import rinn.rei.mihane.domain.model.Subscription
 import rinn.rei.mihane.ui.component.AppIcons
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsActionButton
+import rinn.rei.mihane.ui.component.material.SettingsButtonStyle
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsDimension
+import rinn.rei.mihane.ui.component.material.SettingsToolbarActionButton
 import rinn.rei.mihane.ui.component.material.shapeBackground
 import rinn.rei.mihane.ui.screen.home.SubscriptionQuotaBar
 import rinn.rei.mihane.ui.theme.StatusColors
@@ -74,10 +76,7 @@ fun SubscriptionScreen(
                 }
             }
             SettingsToolbarActionButton(
-                onClick = {
-                    viewModel.clearError()
-                    onNavigateAdd()
-                },
+                onClick = { onNavigateAdd() },
                 imageVector = AppIcons.Add,
                 contentDescription = stringResource(R.string.subscription_add),
             )
@@ -105,7 +104,7 @@ fun SubscriptionScreen(
                                 Modifier.fillMaxWidth()
                                     .padding(
                                         horizontal =
-                                            org.uwuaosp.compose.framework.theme.SettingsDimension
+                                            rinn.rei.mihane.ui.component.material.SettingsDimension
                                                 .pagePadding
                                     )
                                     .padding(bottom = 12.dp)
@@ -114,7 +113,7 @@ fun SubscriptionScreen(
                                 Modifier.fillMaxWidth()
                                     .padding(
                                         vertical =
-                                            org.uwuaosp.compose.framework.theme.SettingsDimension
+                                            rinn.rei.mihane.ui.component.material.SettingsDimension
                                                 .preferenceVerticalPadding
                                     )
                             ) {
@@ -217,7 +216,7 @@ private fun SubscriptionItem(
         modifier =
             Modifier.fillMaxWidth()
                 .padding(
-                    horizontal = org.uwuaosp.compose.framework.theme.SettingsDimension.pagePadding
+                    horizontal = rinn.rei.mihane.ui.component.material.SettingsDimension.pagePadding
                 )
                 .padding(bottom = 12.dp),
         onClick = onSelect,
@@ -226,7 +225,7 @@ private fun SubscriptionItem(
             Modifier.fillMaxWidth()
                 .padding(
                     vertical =
-                        org.uwuaosp.compose.framework.theme.SettingsDimension
+                        rinn.rei.mihane.ui.component.material.SettingsDimension
                             .preferenceVerticalPadding
                 )
         ) {
@@ -354,11 +353,11 @@ private fun SubscriptionItem(
                     SettingsActionButton(
                         label = stringResource(R.string.common_cancel),
                         onClick = { showDeleteDialog = false },
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                     SettingsActionButton(
                         label = stringResource(R.string.common_confirm),
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                         onClick = {
                             showDeleteDialog = false
                             onDelete()

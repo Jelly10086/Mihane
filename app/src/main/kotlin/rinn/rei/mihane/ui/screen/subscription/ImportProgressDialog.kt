@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import org.uwuaosp.compose.widget.expressive.SettingsActionButton
-import org.uwuaosp.compose.widget.expressive.SettingsButtonStyle
+import rinn.rei.mihane.ui.component.material.SettingsActionButton
+import rinn.rei.mihane.ui.component.material.SettingsButtonStyle
 import rinn.rei.mihane.R
 
 /** Dismissal must not interrupt the import's atomic commit. Cancellation belongs to its owner. */

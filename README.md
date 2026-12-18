@@ -1,23 +1,22 @@
 # Mihane
 
-Mihane 是基于 [Mishka](https://github.com/YuKongA/Mishka) 二次开发的 Android 代理客户端，使用 Kotlin、Jetpack Compose 和 [uwuSDK](https://github.com/uwuAOSP/platform_uwu-sdk) 重写前端，采用 [Material 3 Expressive](https://m3.material.io/) 风格，保留 Mihomo 核心及原有代理后端。
+Mihane 是基于 [Mishka](https://github.com/YuKongA/Mishka) 二次开发的 Android 代理客户端，使用 Kotlin、Jetpack Compose 和 AndroidX [Material 3 Expressive](https://m3.material.io/) 重写前端，保留 Mihomo 核心及 Android VPN 代理运行时。
 
 支持 Android 12 及以上系统，提供 `arm64-v8a`、`armeabi-v7a`、`x86_64` 和 `x86` 安装包。
 
 ## 功能
 
-- VPN、ROOT TUN 和 ROOT TPROXY 模式，支持分应用代理。
-- URL、本地文件和二维码订阅导入，支持自动更新、覆盖配置和 age 加密订阅。
-- 节点选择、排序与延迟测试，实时流量、连接和日志查看。
-- DNS 查询、Provider 管理、YAML 编辑、备份与恢复。
-- 系统动态取色、种子色、深浅主题和手机／Pad 自适应布局。
+- 嵌入式 Android VPN 代理运行时，支持自定义 TUN 协议栈、DNS 与分应用代理。
+- URL、本地文件和二维码订阅导入，支持自动更新、持久覆写与 age 加密订阅。
+- 节点选择、排序与延迟测试，实时流量、连接、日志、DNS 查询与 Provider 管理。
+- YAML 文件编辑、WebDAV / 本地备份与恢复。
+- 系统动态取色、种子色、深浅主题、界面缩放、手机／平板自适应双栏与导航栏切换。
 - 流量通知、快捷设置磁贴、Wi-Fi 自动切换和外部应用控制。
 
 ## 使用
 
 1. 在“订阅”页面导入配置并选择要使用的订阅。
-2. 在“设置”中选择隧道模式。
-3. 返回首页启动代理。VPN 模式首次启动时需要确认系统连接请求，ROOT 模式需要 Root 权限。
+2. 返回首页启动代理。首次启动时需要确认系统 VPN 连接请求。
 
 安装包见 [Releases](https://github.com/Jelly10086/Mihane/releases)，开发构建见 [GitHub Actions](https://github.com/Jelly10086/Mihane/actions/workflows/build.yml)。
 
@@ -55,5 +54,5 @@ PR 运行编译、lint 和四种 ABI 的产物检查。`main` 和手动构建发
 
 - [Mishka](https://github.com/YuKongA/Mishka)：上游客户端与代理实现。
 - [Mihomo](https://github.com/MetaCubeX/mihomo)：代理核心。
-- [uwuSDK](https://github.com/uwuAOSP/platform_uwu-sdk) 和 [AndroidX](https://github.com/androidx/androidx)：界面组件。
+- [AndroidX](https://github.com/androidx/androidx) 与 Material 3 Expressive：界面组件。
 - [scripta](https://github.com/YuKongA/scripta)：配置编辑器。

@@ -35,10 +35,10 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import org.uwuaosp.compose.widget.preference.PreferenceRow
-import org.uwuaosp.compose.widget.preference.RadioPreferenceRow
-import org.uwuaosp.compose.widget.preference.SettingsSectionHeader
-import org.uwuaosp.compose.widget.scaffold.SettingsToolbarActionButton
+import rinn.rei.mihane.ui.component.material.PreferenceRow
+import rinn.rei.mihane.ui.component.material.RadioPreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsSectionHeader
+import rinn.rei.mihane.ui.component.material.SettingsToolbarActionButton
 import rinn.rei.mihane.R
 import rinn.rei.mihane.ui.component.AppIcons
 import rinn.rei.mihane.ui.component.LocalPreferencePosition
@@ -227,14 +227,14 @@ fun AppProxyScreen(viewModel: AppProxyViewModel, onBack: () -> Unit = {}) {
                             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalArrangement =
                             Arrangement.spacedBy(
-                                org.uwuaosp.compose.framework.theme.SettingsDimension.groupSpacing
+                                rinn.rei.mihane.ui.component.material.SettingsDimension.groupSpacing
                             ),
                     ) {
                         RadioPreferenceRow(
                             title = stringResource(R.string.app_proxy_allow_all),
                             summary = stringResource(R.string.app_proxy_allow_all_summary),
                             selected = uiState.mode == AppProxyMode.AllowAll,
-                            onSelect = { viewModel.setMode(AppProxyMode.AllowAll) },
+                            onClick = { viewModel.setMode(AppProxyMode.AllowAll) },
                             index = 0,
                             itemCount = 3,
                         )
@@ -242,7 +242,7 @@ fun AppProxyScreen(viewModel: AppProxyViewModel, onBack: () -> Unit = {}) {
                             title = stringResource(R.string.app_proxy_allow_selected),
                             summary = stringResource(R.string.app_proxy_allow_selected_summary),
                             selected = uiState.mode == AppProxyMode.AllowSelected,
-                            onSelect = { viewModel.setMode(AppProxyMode.AllowSelected) },
+                            onClick = { viewModel.setMode(AppProxyMode.AllowSelected) },
                             index = 1,
                             itemCount = 3,
                         )
@@ -250,7 +250,7 @@ fun AppProxyScreen(viewModel: AppProxyViewModel, onBack: () -> Unit = {}) {
                             title = stringResource(R.string.app_proxy_deny_selected),
                             summary = stringResource(R.string.app_proxy_deny_selected_summary),
                             selected = uiState.mode == AppProxyMode.DenySelected,
-                            onSelect = { viewModel.setMode(AppProxyMode.DenySelected) },
+                            onClick = { viewModel.setMode(AppProxyMode.DenySelected) },
                             index = 2,
                             itemCount = 3,
                         )
@@ -328,7 +328,7 @@ private fun AppItem(
     Column(
         modifier =
             Modifier.padding(
-                    horizontal = org.uwuaosp.compose.framework.theme.SettingsDimension.pagePadding
+                    horizontal = rinn.rei.mihane.ui.component.material.SettingsDimension.pagePadding
                 )
                 .padding(bottom = 12.dp)
     ) {

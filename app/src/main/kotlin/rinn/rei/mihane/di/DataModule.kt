@@ -12,14 +12,11 @@ import rinn.rei.mihane.data.api.MihomoConnectionManager
 import rinn.rei.mihane.data.api.RuleLatencyTester
 import rinn.rei.mihane.data.database.AppDatabase
 import rinn.rei.mihane.data.repository.OverrideJsonStore
-import rinn.rei.mihane.data.repository.OverrideProfileRepositoryImpl
 import rinn.rei.mihane.data.repository.ProfileProcessor
 import rinn.rei.mihane.data.repository.SubscriptionProxyResolver
 import rinn.rei.mihane.data.repository.SubscriptionRepositoryImpl
-import rinn.rei.mihane.data.store.OverrideProfileStore
-import rinn.rei.mihane.data.store.ProfileTransformWriter
-import rinn.rei.mihane.domain.repository.OverrideProfileRepository
 import rinn.rei.mihane.domain.repository.SubscriptionRepository
+import rinn.rei.mihane.service.ProfileWorkerClient
 
 /**
  * data 层 Koin 装配：仓库 / 存储 / 处理器。
@@ -41,22 +38,20 @@ val dataModule = module {
     single { get<AppDatabase>().selectionDao() }
 
     single { OverrideJsonStore(get(), get()) }
-    single { OverrideProfileStore(get()) }
-    single { ProfileTransformWriter(get(), get()) }
+    single { ProfileWorkerClient(androidContext()) }
     single { SubscriptionProxyResolver(get(), get()) }
-    single<OverrideProfileRepository> {
-        OverrideProfileRepositoryImpl(get(), get(), get(), get(), get(), get())
-    }
-    single { RuleLatencyTester(get()) }
+    single { RuleLatencyTester() }
     single { MihomoConnectionManager(get()) }
 
-    single { SubscriptionRepositoryImpl(get(), get(), get(), get(), getOrNull(), get(), get()) }
+    single { SubscriptionRepositoryImpl(get(), get(), get(), get(), get(), get(), get()) }
     single<SubscriptionRepository> { get<SubscriptionRepositoryImpl>() }
 
     factory {
         ProfileProcessor(
             repo = get(),
-            fileManager = get(),
+            context = androidContext(),
+            worker = get(),
+            overrideStore = get(),
             defaultProfileName = androidContext().getString(R.string.subscription_default_name),
             proxyResolver = get(),
         )

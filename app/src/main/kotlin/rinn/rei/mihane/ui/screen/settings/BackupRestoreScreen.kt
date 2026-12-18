@@ -30,9 +30,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import org.uwuaosp.compose.widget.expressive.SettingsActionButton
-import org.uwuaosp.compose.widget.preference.PreferenceRow
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsActionButton
+import rinn.rei.mihane.ui.component.material.PreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
 import rinn.rei.mihane.R
 import rinn.rei.mihane.platform.FilePicker
 import rinn.rei.mihane.platform.PlatformStorage
@@ -149,11 +149,11 @@ fun BackupRestoreScreen(
                     SettingsActionButton(
                         label = stringResource(R.string.common_cancel),
                         onClick = { pendingRestoreAction = null },
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                     SettingsActionButton(
                         label = stringResource(R.string.common_confirm),
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                         onClick = {
                             val action = pendingRestoreAction
                             pendingRestoreAction = null
@@ -185,7 +185,7 @@ fun BackupRestoreScreen(
                 ) {
                     SettingsActionButton(
                         label = stringResource(R.string.backup_restart_now),
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                         onClick = onRestartApp,
                     )
                 }
@@ -222,7 +222,7 @@ private fun LocalBackupDialog(
                     SettingsActionButton(
                         label = stringResource(R.string.common_cancel),
                         onClick = onDismiss,
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                 }
             },
@@ -384,14 +384,14 @@ private fun WebDavDialog(
                                 enabled = !isBusy,
                                 onClick = onTest,
                                 style =
-                                    org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Tonal,
+                                    rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Tonal,
                             )
                             SettingsActionButton(
                                 label = stringResource(R.string.common_close),
                                 modifier = Modifier.weight(1f),
                                 onClick = onDismiss,
                                 style =
-                                    org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Tonal,
+                                    rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Tonal,
                             )
                         }
                     }

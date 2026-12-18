@@ -25,10 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.uwuaosp.compose.widget.expressive.SettingsActionButton
-import org.uwuaosp.compose.widget.preference.CustomPreferenceRow
-import org.uwuaosp.compose.widget.preference.PreferenceRow
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsActionButton
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
+import rinn.rei.mihane.ui.component.material.PreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
 import rinn.rei.mihane.R
 import rinn.rei.mihane.platform.showToast
 import rinn.rei.mihane.ui.component.CardItem
@@ -107,7 +107,7 @@ fun ExternalControlScreen(viewModel: ExternalControlViewModel, onBack: () -> Uni
                         Modifier.fillMaxWidth()
                             .padding(
                                 horizontal =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
+                                    rinn.rei.mihane.ui.component.material.SettingsDimension
                                         .pagePadding
                             )
                             .padding(bottom = 12.dp)
@@ -116,7 +116,7 @@ fun ExternalControlScreen(viewModel: ExternalControlViewModel, onBack: () -> Uni
                         Modifier.fillMaxWidth()
                             .padding(
                                 vertical =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
+                                    rinn.rei.mihane.ui.component.material.SettingsDimension
                                         .preferenceVerticalPadding
                             )
                     ) {
@@ -155,16 +155,16 @@ fun ExternalControlScreen(viewModel: ExternalControlViewModel, onBack: () -> Uni
                             showToast(resetDoneMsg)
                             showEditDialog = false
                         },
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                     SettingsActionButton(
                         label = stringResource(R.string.common_cancel),
                         onClick = { showEditDialog = false },
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                     SettingsActionButton(
                         label = stringResource(R.string.common_confirm),
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                         onClick = {
                             val value =
                                 controllerTextState.text.toString().trim().takeIf {
@@ -207,16 +207,16 @@ fun ExternalControlScreen(viewModel: ExternalControlViewModel, onBack: () -> Uni
                             showToast(resetDoneMsg)
                             showSecretDialog = false
                         },
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                     SettingsActionButton(
                         label = stringResource(R.string.common_cancel),
                         onClick = { showSecretDialog = false },
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                     )
                     SettingsActionButton(
                         label = stringResource(R.string.common_confirm),
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Text,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Text,
                         onClick = {
                             val value =
                                 secretTextState.text.toString().trim().takeIf { it.isNotEmpty() }

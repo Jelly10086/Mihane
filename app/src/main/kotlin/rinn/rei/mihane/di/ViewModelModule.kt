@@ -4,16 +4,15 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import rinn.rei.mihane.domain.repository.SubscriptionRepository
 import rinn.rei.mihane.viewmodel.AppProxyViewModel
+import rinn.rei.mihane.viewmodel.AutomationViewModel
 import rinn.rei.mihane.viewmodel.BackupViewModel
 import rinn.rei.mihane.viewmodel.ConnectionViewModel
 import rinn.rei.mihane.viewmodel.DnsQueryViewModel
-import rinn.rei.mihane.viewmodel.AutomationViewModel
 import rinn.rei.mihane.viewmodel.ExternalControlViewModel
 import rinn.rei.mihane.viewmodel.HomeViewModel
 import rinn.rei.mihane.viewmodel.LogViewModel
 import rinn.rei.mihane.viewmodel.MetaSettingsViewModel
 import rinn.rei.mihane.viewmodel.NetworkSettingsViewModel
-import rinn.rei.mihane.viewmodel.OverrideProfileViewModel
 import rinn.rei.mihane.viewmodel.ProviderViewModel
 import rinn.rei.mihane.viewmodel.ProxyViewModel
 import rinn.rei.mihane.viewmodel.SubscriptionViewModel
@@ -36,7 +35,6 @@ val viewModelModule = module {
         )
     }
     single { SubscriptionViewModel(get(), get(), get(), get(), androidContext()) }
-    single { OverrideProfileViewModel(get(), get(), get(), androidContext()) }
     single {
         ProxyViewModel(
             selectionDao = get(),

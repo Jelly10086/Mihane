@@ -7,9 +7,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import org.uwuaosp.compose.widget.editor.SettingsSearchLayout
-import org.uwuaosp.compose.widget.scaffold.SettingsScreenScaffold
 import rinn.rei.mihane.R
+import rinn.rei.mihane.ui.component.material.SettingsScreenScaffold
+import rinn.rei.mihane.ui.component.material.SettingsSearchLayout
 
 @Composable
 fun SearchPageScaffold(

@@ -2,6 +2,7 @@ package rinn.rei.mihane
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -28,7 +29,6 @@ import rinn.rei.mihane.viewmodel.HomeViewModel
 import rinn.rei.mihane.viewmodel.LogViewModel
 import rinn.rei.mihane.viewmodel.MetaSettingsViewModel
 import rinn.rei.mihane.viewmodel.NetworkSettingsViewModel
-import rinn.rei.mihane.viewmodel.OverrideProfileViewModel
 import rinn.rei.mihane.viewmodel.ProviderViewModel
 import rinn.rei.mihane.viewmodel.ProxyViewModel
 import rinn.rei.mihane.viewmodel.SubscriptionViewModel
@@ -39,7 +39,6 @@ fun App(
     onThemeConfigChange: (ThemeConfig) -> Unit = {},
     homeViewModel: HomeViewModel? = null,
     subscriptionViewModel: SubscriptionViewModel? = null,
-    overrideProfileViewModel: OverrideProfileViewModel? = null,
     proxyViewModel: ProxyViewModel? = null,
     logViewModel: LogViewModel? = null,
     providerViewModel: ProviderViewModel? = null,
@@ -53,13 +52,12 @@ fun App(
     filePicker: FilePicker? = null,
     storage: PlatformStorage? = null,
     bootStartManager: BootStartManager? = null,
-    mihomoVersion: String = "",
+    mihomoVersion: String = BuildConfig.MIHOMO_VERSION,
     onScanQR: ((callback: (String?) -> Unit) -> Unit)? = null,
     wifiPolicyController: WifiPolicyController? = null,
     onRequestWifiPermission: (((Boolean) -> Unit) -> Unit)? = null,
     onPredictiveBackChange: ((Boolean) -> Unit)? = null,
     onHideTaskCardChange: ((Boolean) -> Unit)? = null,
-    hasRootPermission: Boolean = false,
     deepLinkImport: DeepLinkImportRequest? = null,
     onDeepLinkImportConsumed: () -> Unit = {},
     backupViewModel: BackupViewModel? = null,
@@ -80,15 +78,13 @@ fun App(
             LocalAppMonetEnabled provides themeConfig.useMonet,
             LocalPlatformDensity provides currentDensity,
             LocalDensity provides appDensity,
-            LocalContentColor provides
-                androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+            LocalContentColor provides MaterialTheme.colorScheme.onSurface,
         ) {
             AppNavigation(
                 themeConfig = themeConfig,
                 onThemeConfigChange = onThemeConfigChange,
                 homeViewModel = homeViewModel,
                 subscriptionViewModel = subscriptionViewModel,
-                overrideProfileViewModel = overrideProfileViewModel,
                 proxyViewModel = proxyViewModel,
                 logViewModel = logViewModel,
                 providerViewModel = providerViewModel,
@@ -108,7 +104,6 @@ fun App(
                 onRequestWifiPermission = onRequestWifiPermission,
                 onPredictiveBackChange = onPredictiveBackChange,
                 onHideTaskCardChange = onHideTaskCardChange,
-                hasRootPermission = hasRootPermission,
                 deepLinkImport = deepLinkImport,
                 onDeepLinkImportConsumed = onDeepLinkImportConsumed,
                 backupViewModel = backupViewModel,

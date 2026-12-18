@@ -36,8 +36,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.uwuaosp.compose.widget.preference.CustomPreferenceRow
-import org.uwuaosp.compose.widget.scaffold.SettingsToolbarActionButton
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsToolbarActionButton
 import rinn.rei.mihane.R
 import rinn.rei.mihane.domain.model.LogMessage
 import rinn.rei.mihane.ui.component.AppIcons
@@ -244,7 +244,7 @@ private fun LogCard(log: LogMessage) {
         modifier =
             Modifier.fillMaxWidth()
                 .padding(
-                    horizontal = org.uwuaosp.compose.framework.theme.SettingsDimension.pagePadding
+                    horizontal = rinn.rei.mihane.ui.component.material.SettingsDimension.pagePadding
                 )
                 .padding(bottom = 12.dp)
     ) {
@@ -252,7 +252,7 @@ private fun LogCard(log: LogMessage) {
             Modifier.fillMaxWidth()
                 .padding(
                     vertical =
-                        org.uwuaosp.compose.framework.theme.SettingsDimension
+                        rinn.rei.mihane.ui.component.material.SettingsDimension
                             .preferenceVerticalPadding
                 )
         ) {

@@ -31,12 +31,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.uwuaosp.compose.widget.expressive.SettingsActionButton
-import org.uwuaosp.compose.widget.preference.CustomPreferenceRow
-import org.uwuaosp.compose.widget.preference.PreferenceRow
-import org.uwuaosp.compose.widget.preference.SettingsSectionHeader
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
-import org.uwuaosp.compose.widget.scaffold.SettingsToolbarActionButton
+import rinn.rei.mihane.ui.component.material.SettingsActionButton
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
+import rinn.rei.mihane.ui.component.material.PreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsSectionHeader
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsToolbarActionButton
 import rinn.rei.mihane.R
 import rinn.rei.mihane.domain.model.DnsAnswer
 import rinn.rei.mihane.ui.component.AppIcons
@@ -101,7 +101,7 @@ fun DnsQueryScreen(viewModel: DnsQueryViewModel, onBack: () -> Unit = {}) {
                                 modifier = Modifier.weight(1f),
                                 onClick = { viewModel.setQueryType(type) },
                                 style =
-                                    org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Filled,
+                                    rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Filled,
                             )
                         }
                     }
@@ -116,7 +116,7 @@ fun DnsQueryScreen(viewModel: DnsQueryViewModel, onBack: () -> Unit = {}) {
                                 modifier = Modifier.weight(1f),
                                 onClick = { viewModel.setQueryType(type) },
                                 style =
-                                    org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Filled,
+                                    rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Filled,
                             )
                         }
                     }
@@ -129,7 +129,7 @@ fun DnsQueryScreen(viewModel: DnsQueryViewModel, onBack: () -> Unit = {}) {
                             else stringResource(R.string.dns_query),
                         modifier = Modifier.fillMaxWidth(),
                         enabled = textFieldState.text.isNotBlank() && !uiState.isQuerying,
-                        style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Filled,
+                        style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Filled,
                         onClick = {
                             viewModel.setQueryName(textFieldState.text.toString())
                             viewModel.queryDns()
@@ -145,7 +145,7 @@ fun DnsQueryScreen(viewModel: DnsQueryViewModel, onBack: () -> Unit = {}) {
                             Modifier.fillMaxWidth()
                                 .padding(
                                     horizontal =
-                                        org.uwuaosp.compose.framework.theme.SettingsDimension
+                                        rinn.rei.mihane.ui.component.material.SettingsDimension
                                             .pagePadding
                                 )
                                 .padding(top = 12.dp, bottom = 6.dp)
@@ -154,7 +154,7 @@ fun DnsQueryScreen(viewModel: DnsQueryViewModel, onBack: () -> Unit = {}) {
                             Modifier.fillMaxWidth()
                                 .padding(
                                     vertical =
-                                        org.uwuaosp.compose.framework.theme.SettingsDimension
+                                        rinn.rei.mihane.ui.component.material.SettingsDimension
                                             .preferenceVerticalPadding
                                 )
                         ) {
@@ -180,7 +180,7 @@ fun DnsQueryScreen(viewModel: DnsQueryViewModel, onBack: () -> Unit = {}) {
                                 Modifier.fillMaxWidth()
                                     .padding(
                                         horizontal =
-                                            org.uwuaosp.compose.framework.theme.SettingsDimension
+                                            rinn.rei.mihane.ui.component.material.SettingsDimension
                                                 .pagePadding
                                     )
                                     .padding(bottom = 12.dp)
@@ -189,7 +189,7 @@ fun DnsQueryScreen(viewModel: DnsQueryViewModel, onBack: () -> Unit = {}) {
                                 Modifier.fillMaxWidth()
                                     .padding(
                                         vertical =
-                                            org.uwuaosp.compose.framework.theme.SettingsDimension
+                                            rinn.rei.mihane.ui.component.material.SettingsDimension
                                                 .preferenceVerticalPadding
                                     )
                             ) {
@@ -242,7 +242,7 @@ fun DnsQueryScreen(viewModel: DnsQueryViewModel, onBack: () -> Unit = {}) {
                                 viewModel.flushDnsCache()
                                 showCacheDialog = false
                             },
-                            style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Tonal,
+                            style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Tonal,
                         )
                         SettingsActionButton(
                             label = stringResource(R.string.dns_clear_fakeip),
@@ -251,7 +251,7 @@ fun DnsQueryScreen(viewModel: DnsQueryViewModel, onBack: () -> Unit = {}) {
                                 viewModel.flushFakeIp()
                                 showCacheDialog = false
                             },
-                            style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Tonal,
+                            style = rinn.rei.mihane.ui.component.material.SettingsButtonStyle.Tonal,
                         )
                     }
                 }

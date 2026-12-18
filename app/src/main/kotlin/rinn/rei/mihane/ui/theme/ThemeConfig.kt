@@ -10,6 +10,7 @@ data class ThemeConfig(
     val useMonet: Boolean = true,
     val accentColor: ThemeAccentColor = ThemeAccentColor.Default,
     val densityScale: Float = DefaultDensityScale,
+    val floatingNavigationBar: Boolean = false,
 )
 
 const val MinDensityScale = 0.8f
@@ -61,6 +62,9 @@ fun readThemeConfig(storage: PlatformStorage) =
             normalizeDensityScale(
                 storage.getString(StorageKeys.THEME_DENSITY_SCALE, "1.0").toFloatOrNull() ?: 1f
             ),
+        floatingNavigationBar =
+            storage.getString(StorageKeys.THEME_FLOATING_BOTTOM_BAR_STYLE, "standard") ==
+                "floating",
     )
 
 fun writeThemeConfig(storage: PlatformStorage, config: ThemeConfig) {
@@ -76,4 +80,8 @@ fun writeThemeConfig(storage: PlatformStorage, config: ThemeConfig) {
     storage.putString(StorageKeys.THEME_MONET, config.useMonet.toString())
     storage.putString(StorageKeys.THEME_ACCENT_COLOR, config.accentColor.storageValue)
     storage.putString(StorageKeys.THEME_DENSITY_SCALE, config.densityScale.toString())
+    storage.putString(
+        StorageKeys.THEME_FLOATING_BOTTOM_BAR_STYLE,
+        if (config.floatingNavigationBar) "floating" else "standard",
+    )
 }

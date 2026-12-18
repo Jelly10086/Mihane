@@ -7,31 +7,38 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily as ComposeFontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.materialkolor.dynamiccolor.MaterialDynamicColors
 import com.materialkolor.hct.Hct
 import com.materialkolor.scheme.SchemeExpressive
-import org.uwuaosp.compose.framework.theme.SettingsTheme
-import org.uwuaosp.compose.framework.theme.settingsColorScheme
 import rinn.rei.mihane.R
 
 @Composable
 fun MishkaTheme(config: ThemeConfig, dark: Boolean, content: @Composable () -> Unit) {
-    val fallback = settingsColorScheme(dark, config.useMonet)
+    val context = LocalContext.current
+    val fallback =
+        when {
+            config.useMonet ->
+                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            else -> expressiveSeedScheme(ThemeAccentColor.Default.seedColor.toArgb(), dark)
+        }
     val colors =
         remember(fallback, config, dark) {
             val seeded =
                 if (config.useMonet || config.accentColor == ThemeAccentColor.Default) fallback
                 else expressiveSeedScheme(config.accentColor.seedColor.toArgb(), dark)
             if (config.pureBlack && dark)
-                seeded.copy(background = Color.Black, surface = Color.Black)
+                seeded.copy(
+                    background = Color.Black,
+                    surface = Color.Black,
+                    surfaceContainer = Color.Black,
+                )
             else seeded
         }
     val typography = rememberAppTypography()
-    SettingsTheme(darkTheme = dark, dynamicColor = config.useMonet, colorScheme = colors) {
-        MaterialExpressiveTheme(colorScheme = colors, typography = typography, content = content)
-    }
+    MaterialExpressiveTheme(colorScheme = colors, typography = typography, content = content)
 }
 
 private fun expressiveSeedScheme(seed: Int, dark: Boolean): ColorScheme {

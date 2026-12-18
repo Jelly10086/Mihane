@@ -22,7 +22,7 @@ subprojects {
                     )
             ) {
                 useVersion(rootProject.libs.versions.compose.get())
-                because("Keep the app, uwuSDK and scripta on the same Compose implementation")
+                because("Keep the app and scripta on the same Compose implementation")
             }
         }
     }

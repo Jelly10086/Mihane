@@ -1,20 +1,44 @@
 package rinn.rei.mihane.ui.screen.settings
 
-import androidx.compose.foundation.layout.*
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.uwuaosp.compose.widget.preference.PreferenceRow
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
 import rinn.rei.mihane.BuildConfig
 import rinn.rei.mihane.R
+import rinn.rei.mihane.ui.component.CardItem
+import rinn.rei.mihane.ui.component.LocalPreferencePosition
+import rinn.rei.mihane.ui.component.groupedCardItems
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
+import rinn.rei.mihane.ui.component.material.PreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsContent
+import rinn.rei.mihane.ui.component.material.SettingsDimension
+import rinn.rei.mihane.ui.component.material.SettingsSectionHeader
 
 private data class LicenseEntry(
     val title: String,
@@ -23,16 +47,11 @@ private data class LicenseEntry(
     val url: String,
 )
 
-private val licenses =
+private val openSourceLicenses =
     listOf(
-        LicenseEntry("mihane", "GPL-3.0", "gpl-3.0.txt", "https://github.com/Jelly10086/Mihane"),
+        LicenseEntry("Mihane", "GPL-3.0", "gpl-3.0.txt", "https://github.com/Jelly10086/Mihane"),
+        LicenseEntry("Mishka", "GPL-3.0", "gpl-3.0.txt", "https://github.com/YuKongA/Mishka"),
         LicenseEntry("mihomo", "GPL-3.0", "gpl-3.0.txt", "https://github.com/MetaCubeX/mihomo"),
-        LicenseEntry(
-            "uwuSDK",
-            "Apache-2.0",
-            "apache-2.0.txt",
-            "https://github.com/uwuAOSP/platform_uwu-sdk",
-        ),
         LicenseEntry(
             "AndroidX / Material",
             "Apache-2.0",
@@ -81,6 +100,10 @@ private val licenses =
             "apache-2.0.txt",
             "https://github.com/google/material-design-icons",
         ),
+    )
+
+private val fontLicenses =
+    listOf(
         LicenseEntry(
             "Outfit",
             "SIL Open Font License 1.1",
@@ -95,6 +118,8 @@ private val licenses =
         ),
     )
 
+private val allLicenses = openSourceLicenses + fontLicenses
+
 @Composable
 fun AboutScreen(
     onBack: () -> Unit = {},
@@ -102,7 +127,7 @@ fun AboutScreen(
     onOpenUrl: (String) -> Unit = {},
 ) {
     var selectedTitle by rememberSaveable { mutableStateOf<String?>(null) }
-    val selected = licenses.firstOrNull { it.title == selectedTitle }
+    val selected = allLicenses.firstOrNull { it.title == selectedTitle }
     val context = LocalContext.current
     var text by remember { mutableStateOf("") }
     LaunchedEffect(selected) {
@@ -117,82 +142,128 @@ fun AboutScreen(
     }
     if (selected != null) {
         val entry = selected
-        androidx.activity.compose.BackHandler { selectedTitle = null }
+        BackHandler { selectedTitle = null }
         SettingsCollapsingAppBarScaffold(
-            entry.title,
+            title = entry.title,
             showBackButton = true,
             onNavigateUp = { selectedTitle = null },
         ) { padding ->
-            org.uwuaosp.compose.widget.ui.SettingsContent {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
+            SettingsContent(Modifier.fillMaxSize()) {
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding =
+                        PaddingValues(
+                            top = padding.calculateTopPadding() + 8.dp,
+                            bottom = 24.dp,
+                        ),
+                ) {
                     item {
-                        Text(
-                            entry.license,
-                            Modifier.padding(24.dp),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                    }
-                    item {
-                        TextButton(
-                            onClick = { onOpenUrl(entry.url) },
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            shapes = ButtonDefaults.shapes(),
+                        CustomPreferenceRow(
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .padding(horizontal = SettingsDimension.pagePadding)
                         ) {
-                            Text(entry.url)
+                            Column(
+                                Modifier.fillMaxWidth()
+                                    .padding(vertical = SettingsDimension.preferenceVerticalPadding)
+                            ) {
+                                Text(entry.license, style = MaterialTheme.typography.titleMedium)
+                                TextButton(
+                                    onClick = { onOpenUrl(entry.url) },
+                                    contentPadding = PaddingValues(0.dp),
+                                    shapes = ButtonDefaults.shapes(),
+                                ) {
+                                    Text(entry.url)
+                                }
+                            }
                         }
                     }
                     item { SelectionContainerText(text) }
+                    item { Spacer(Modifier.height(16.dp).navigationBarsPadding()) }
                 }
             }
         }
     } else {
+        val coreVersion = mihomoVersion.ifBlank { BuildConfig.MIHOMO_VERSION }
         SettingsCollapsingAppBarScaffold(
-            stringResource(R.string.settings_about),
+            title = stringResource(R.string.settings_about),
             showBackButton = true,
             onNavigateUp = onBack,
         ) { padding ->
-            org.uwuaosp.compose.widget.ui.SettingsContent {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
+            SettingsContent(Modifier.fillMaxSize()) {
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding =
+                        PaddingValues(
+                            top = padding.calculateTopPadding() + 8.dp,
+                            bottom = 24.dp,
+                        ),
+                ) {
                     item {
-                        Column(Modifier.padding(24.dp)) {
-                            Text(
-                                stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.displaySmall,
-                            )
-                            Text(
-                                BuildConfig.VERSION_NAME,
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                            Text(
-                                "mihomo $mihomoVersion",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                        CustomPreferenceRow(
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .padding(horizontal = SettingsDimension.pagePadding)
+                                    .padding(bottom = 8.dp)
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(vertical = 18.dp)) {
+                                Text(
+                                    stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.headlineMediumEmphasized,
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    "v${BuildConfig.VERSION_NAME}",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                                if (coreVersion.isNotBlank()) {
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        "mihomo $coreVersion",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
                         }
                     }
                     item {
-                        Text(
-                            stringResource(R.string.about_open_source),
-                            Modifier.padding(24.dp),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
+                        SettingsSectionHeader(title = stringResource(R.string.about_open_source))
                     }
-                    items(licenses.size, key = { licenses[it].title }) { index ->
-                        val entry = licenses[index]
-                        if (index == licenses.size - 2) {
-                            Text(
-                                stringResource(R.string.about_font_resources),
-                                Modifier.padding(24.dp),
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                        }
-                        PreferenceRow(
-                            entry.title,
-                            entry.license,
-                            Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
-                            onClick = { selectedTitle = entry.title },
-                        )
+                    groupedCardItems(
+                        keyPrefix = "about_oss",
+                        items =
+                            openSourceLicenses.map { entry ->
+                                CardItem(entry.title) {
+                                    PreferenceRow(
+                                        title = entry.title,
+                                        summary = entry.license,
+                                        onClick = { selectedTitle = entry.title },
+                                        index = LocalPreferencePosition.current.first,
+                                        itemCount = LocalPreferencePosition.current.second,
+                                    )
+                                }
+                            },
+                    )
+                    item {
+                        SettingsSectionHeader(title = stringResource(R.string.about_font_resources))
                     }
+                    groupedCardItems(
+                        keyPrefix = "about_fonts",
+                        items =
+                            fontLicenses.map { entry ->
+                                CardItem(entry.title) {
+                                    PreferenceRow(
+                                        title = entry.title,
+                                        summary = entry.license,
+                                        onClick = { selectedTitle = entry.title },
+                                        index = LocalPreferencePosition.current.first,
+                                        itemCount = LocalPreferencePosition.current.second,
+                                    )
+                                }
+                            },
+                    )
+                    item { Spacer(Modifier.height(16.dp).navigationBarsPadding()) }
                 }
             }
         }
@@ -201,7 +272,11 @@ fun AboutScreen(
 
 @Composable
 private fun SelectionContainerText(text: String) {
-    androidx.compose.foundation.text.selection.SelectionContainer {
-        Text(text, Modifier.padding(24.dp), style = MaterialTheme.typography.bodyMedium)
+    SelectionContainer {
+        Text(
+            text,
+            Modifier.padding(horizontal = SettingsDimension.pagePadding + 4.dp, vertical = 16.dp),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }

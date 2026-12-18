@@ -20,7 +20,7 @@ import rinn.rei.mihane.service.ProfileUpdateScheduler
 val androidPlatformModule: Module = module {
     single { getAppDatabase(androidContext()) }
     single { PlatformStorage(androidContext()) }
-    single { PlatformSystemInfo(androidContext()) }
+    single { PlatformSystemInfo() }
     single { ProxyServiceController(androidContext()) }
     single { AppListProvider(androidContext()) }
     single { WifiPolicyController(androidContext()) }

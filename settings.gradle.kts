@@ -38,7 +38,3 @@ includeBuild("scripta")
 include(":app")
 
 include(":baselineprofile")
-
-include(":uwuCompose")
-
-project(":uwuCompose").projectDir = file("sdk-build")

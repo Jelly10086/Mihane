@@ -75,8 +75,8 @@ import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
-import org.uwuaosp.compose.widget.scaffold.SettingsToolbarActionButton
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsToolbarActionButton
 import rinn.rei.mihane.R
 import rinn.rei.mihane.ui.component.AppIcons
 import rinn.rei.mihane.ui.component.CardSegment
@@ -349,8 +349,10 @@ fun ProxyScreen(
                     )
                 }
             } else {
-                val onTestNodeDelay: (String) -> Unit =
-                    remember(viewModel) { { nodeName -> viewModel?.testNodeDelay(nodeName) } }
+                val onTestNodeDelay: (String, String) -> Unit =
+                    remember(viewModel) {
+                        { groupName, nodeName -> viewModel?.testNodeDelay(groupName, nodeName) }
+                    }
                 val onSelectProxy: (String, String) -> Unit =
                     remember(viewModel) {
                         { groupName, proxyName -> viewModel?.selectProxy(groupName, proxyName) }
@@ -458,7 +460,7 @@ fun ProxyScreen(
                                                 .clipToBounds()
                                                 .padding(
                                                     horizontal =
-                                                        org.uwuaosp.compose.framework.theme
+                                                        rinn.rei.mihane.ui.component.material
                                                             .SettingsDimension
                                                             .pagePadding
                                                 )
@@ -683,7 +685,7 @@ private fun ProxyNodeRow(
     rowIndex: Int,
     rowCount: Int,
     testingNodes: ImmutableSet<String> = persistentSetOf(),
-    onTestNodeDelay: (String) -> Unit = {},
+    onTestNodeDelay: (String, String) -> Unit = { _, _ -> },
     onSelect: (String) -> Unit,
 ) {
     Layout(
@@ -701,7 +703,7 @@ private fun ProxyNodeRow(
                     isFixed = proxyName == group.fixed,
                     isSelectable = group.isSelectable,
                     isTesting = proxyName in testingNodes,
-                    onTestDelay = onTestNodeDelay,
+                    onTestDelay = { nodeName -> onTestNodeDelay(group.name, nodeName) },
                     onClick = onSelect,
                 )
             }

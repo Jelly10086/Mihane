@@ -28,6 +28,7 @@ import io.github.g00fy2.quickie.QRResult
 import io.github.g00fy2.quickie.ScanCustomCode
 import io.github.g00fy2.quickie.config.BarcodeFormat
 import io.github.g00fy2.quickie.config.ScannerConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
@@ -41,20 +42,19 @@ import rinn.rei.mihane.platform.PlatformStorage
 import rinn.rei.mihane.platform.ProxyServiceController
 import rinn.rei.mihane.platform.StorageKeys
 import rinn.rei.mihane.platform.WifiPolicyController
-import rinn.rei.mihane.service.RootHelper
 import rinn.rei.mihane.ui.theme.ThemeConfig
 import rinn.rei.mihane.ui.theme.readThemeConfig
 import rinn.rei.mihane.ui.theme.resolveIsDark
+import rinn.rei.mihane.util.describe
 import rinn.rei.mihane.viewmodel.AppProxyViewModel
+import rinn.rei.mihane.viewmodel.AutomationViewModel
 import rinn.rei.mihane.viewmodel.ConnectionViewModel
 import rinn.rei.mihane.viewmodel.DnsQueryViewModel
-import rinn.rei.mihane.viewmodel.AutomationViewModel
 import rinn.rei.mihane.viewmodel.ExternalControlViewModel
 import rinn.rei.mihane.viewmodel.HomeViewModel
 import rinn.rei.mihane.viewmodel.LogViewModel
 import rinn.rei.mihane.viewmodel.MetaSettingsViewModel
 import rinn.rei.mihane.viewmodel.NetworkSettingsViewModel
-import rinn.rei.mihane.viewmodel.OverrideProfileViewModel
 import rinn.rei.mihane.viewmodel.ProviderViewModel
 import rinn.rei.mihane.viewmodel.ProxyViewModel
 import rinn.rei.mihane.viewmodel.SubscriptionViewModel
@@ -66,7 +66,6 @@ class MainActivity : ComponentActivity() {
     private lateinit var serviceController: ProxyServiceController
     private lateinit var homeViewModel: HomeViewModel
     private lateinit var subscriptionViewModel: SubscriptionViewModel
-    private lateinit var overrideProfileViewModel: OverrideProfileViewModel
     private lateinit var proxyViewModel: ProxyViewModel
     private lateinit var logViewModel: LogViewModel
     private lateinit var providerViewModel: ProviderViewModel
@@ -156,7 +155,16 @@ class MainActivity : ComponentActivity() {
         // 清理 processing/ 残留与孤儿订阅目录：经 ProfileProcessor 的进程级锁串行，
         // 避免擦掉后台 ProfileWorker 正在进行的更新写到 processing/ 的内容
         val profileProcessor: ProfileProcessor = get()
-        lifecycleScope.launch { profileProcessor.cleanupResidual() }
+        lifecycleScope.launch {
+            try {
+                profileProcessor.cleanupResidual()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val message = getString(R.string.error_cleanup_failed, e.describe())
+                Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+            }
+        }
         rinn.rei.mihane.ui.platform.IconDiskCache.init(this)
         serviceController = get()
         // VPN 授权走 Activity Result API：MainActivity 注册 launcher，由 ProxyServiceController 触发，
@@ -189,7 +197,7 @@ class MainActivity : ComponentActivity() {
         val iconProxyResolver: SubscriptionProxyResolver = get()
         val appScope: CoroutineScope = get()
         rinn.rei.mihane.ui.platform.IconLoader.init(appScope) {
-            iconProxyResolver.resolve(requireUserToggle = false)
+            iconProxyResolver.resolveMixedPort()
         }
 
         logViewModel = get()
@@ -202,7 +210,6 @@ class MainActivity : ComponentActivity() {
         automationViewModel = get()
         appProxyViewModel = get()
         subscriptionViewModel = get()
-        overrideProfileViewModel = get()
         proxyViewModel = get()
         homeViewModel = get()
 
@@ -219,23 +226,6 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // 异步检测 root 权限：先用缓存值，检测完成后更新 State 触发 recompose
-        val hasRootState = androidx.compose.runtime.mutableStateOf(
-            storage.getString(StorageKeys.HAS_ROOT, "false") == "true"
-        )
-        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            val hasRoot = RootHelper.hasRootAccess()
-            storage.putString(StorageKeys.HAS_ROOT, if (hasRoot) "true" else "false")
-            // ROOT 不可用时自动回退到 VPN 模式，防止卡在错误状态
-            if (!hasRoot) {
-                val current = storage.getString(StorageKeys.TUN_MODE, "vpn")
-                if (current == "root_tun" || current == "root_tproxy") {
-                    storage.putString(StorageKeys.TUN_MODE, "vpn")
-                }
-            }
-            hasRootState.value = hasRoot
-        }
-
         if (storage.getString(StorageKeys.HIDE_TASK_CARD, "false") == "true") {
             setExcludeFromRecents(true)
         }
@@ -250,7 +240,6 @@ class MainActivity : ComponentActivity() {
                 onThemeConfigChange = { themeConfig = it },
                 homeViewModel = homeViewModel,
                 subscriptionViewModel = subscriptionViewModel,
-                overrideProfileViewModel = overrideProfileViewModel,
                 proxyViewModel = proxyViewModel,
                 logViewModel = logViewModel,
                 providerViewModel = providerViewModel,
@@ -272,7 +261,6 @@ class MainActivity : ComponentActivity() {
                 onRequestWifiPermission = { callback ->
                     requestWifiPolicyPermission(wifiPolicyController, callback)
                 },
-                hasRootPermission = hasRootState.value,
                 onPredictiveBackChange = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                     { enabled ->
                         MishkaApplication.setEnableOnBackInvokedCallback(applicationInfo, enabled)
@@ -324,7 +312,7 @@ class MainActivity : ComponentActivity() {
         pendingDeepLinkImport.value = DeepLinkImportRequest(
             url = url,
             name = intent.getStringExtra(ExternalImportActivity.EXTRA_IMPORT_NAME).orEmpty(),
-            intervalMinutes = intent.getLongExtra(ExternalImportActivity.EXTRA_IMPORT_INTERVAL_MINUTES, 0L),
+            intervalText = intent.getStringExtra(ExternalImportActivity.EXTRA_IMPORT_INTERVAL_TEXT).orEmpty(),
         )
     }
 
@@ -350,6 +338,7 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = systemBarStyle,
             navigationBarStyle = systemBarStyle,
         )
+        window.isNavigationBarContrastEnforced = false
         enforceSystemBarsAppearance(isDark)
         window.decorView.post {
             enforceSystemBarsAppearance(isDark)
@@ -401,7 +390,7 @@ class MainActivity : ComponentActivity() {
         serviceController.verifyAndSyncState()
     }
 
-    // 主页的 /proc 采样与 /configs 轮询挂在 viewModelScope 上，不门控就会在后台一直跑
+    // 主页的进程指标采样与 /configs 轮询随界面可见性启停。
     override fun onStart() {
         super.onStart()
         homeViewModel.setUiVisible(true)

@@ -17,10 +17,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.uwuaosp.compose.widget.preference.CustomPreferenceRow
-import org.uwuaosp.compose.widget.preference.PreferenceRow
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
 import rinn.rei.mihane.R
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
+import rinn.rei.mihane.ui.component.material.PreferenceRow
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsDimension
 import rinn.rei.mihane.ui.util.horizontalCutoutPadding
 import rinn.rei.mihane.ui.util.readableContentPadding
 import rinn.rei.mihane.viewmodel.SubscriptionViewModel
@@ -29,6 +30,7 @@ import rinn.rei.mihane.viewmodel.SubscriptionViewModel
 @Composable
 fun SubscriptionAddScreen(
     viewModel: SubscriptionViewModel? = null,
+    error: String = "",
     onBack: () -> Unit = {},
     onPickFile: () -> Unit = {},
     onNavigateUrl: () -> Unit = {},
@@ -49,24 +51,18 @@ fun SubscriptionAddScreen(
                 Column(
                     modifier =
                         Modifier.fillMaxWidth()
-                            .padding(
-                                horizontal =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
-                                        .pagePadding
-                            )
-                            .padding(top = 12.dp),
-                    verticalArrangement =
-                        Arrangement.spacedBy(
-                            org.uwuaosp.compose.framework.theme.SettingsDimension.groupSpacing
-                        ),
+                            .padding(horizontal = SettingsDimension.pagePadding)
+                            .padding(top = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(SettingsDimension.groupSpacing),
                 ) {
+                    val count = if (onScanQR == null) 2 else 3
                     PreferenceRow(
                         title = stringResource(R.string.subscription_file),
                         summary = stringResource(R.string.subscription_file_summary),
                         enabled = !uiState.isLoading,
                         onClick = onPickFile,
                         index = 0,
-                        itemCount = if (onScanQR == null) 2 else 3,
+                        itemCount = count,
                     )
                     PreferenceRow(
                         title = stringResource(R.string.subscription_url),
@@ -74,7 +70,7 @@ fun SubscriptionAddScreen(
                         enabled = !uiState.isLoading,
                         onClick = onNavigateUrl,
                         index = 1,
-                        itemCount = if (onScanQR == null) 2 else 3,
+                        itemCount = count,
                     )
                     if (onScanQR != null) {
                         PreferenceRow(
@@ -83,35 +79,27 @@ fun SubscriptionAddScreen(
                             enabled = !uiState.isLoading,
                             onClick = onScanQR,
                             index = 2,
-                            itemCount = if (onScanQR == null) 2 else 3,
+                            itemCount = count,
                         )
                     }
                 }
             }
-            if (uiState.error.isNotEmpty()) {
+            if (error.isNotEmpty()) {
                 item(key = "error") {
                     CustomPreferenceRow(
                         modifier =
                             Modifier.fillMaxWidth()
-                                .padding(
-                                    horizontal =
-                                        org.uwuaosp.compose.framework.theme.SettingsDimension
-                                            .pagePadding
-                                )
+                                .padding(horizontal = SettingsDimension.pagePadding)
                                 .padding(top = 12.dp)
                     ) {
                         Column(
                             Modifier.fillMaxWidth()
-                                .padding(
-                                    vertical =
-                                        org.uwuaosp.compose.framework.theme.SettingsDimension
-                                            .preferenceVerticalPadding
-                                )
+                                .padding(vertical = SettingsDimension.preferenceVerticalPadding)
                         ) {
                             Text(
-                                text = uiState.error,
+                                text = error,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.error,
                             )
                         }
                     }

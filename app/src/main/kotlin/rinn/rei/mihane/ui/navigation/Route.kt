@@ -19,7 +19,7 @@ sealed interface Route : NavKey {
     data class SubscriptionAddUrl(
         val initialUrl: String = "",
         val initialName: String = "",
-        val initialIntervalMinutes: Long = 0,
+        val initialIntervalText: String = "",
     ) : Route
 
     @Serializable data object Log : Route
@@ -31,8 +31,6 @@ sealed interface Route : NavKey {
     @Serializable data object Connection : Route
 
     @Serializable data object VpnSettings : Route
-
-    @Serializable data object RootSettings : Route
 
     @Serializable data object NetworkSettings : Route
 
@@ -55,14 +53,6 @@ sealed interface Route : NavKey {
     @Serializable data object MetaSettings : Route
 
     @Serializable data class SubscriptionEdit(val uuid: String) : Route
-
-    @Serializable data class SubscriptionOverrides(val uuid: String) : Route
-
-    @Serializable data object OverrideList : Route
-
-    @Serializable data class OverrideEdit(val id: String? = null) : Route
-
-    @Serializable data class OverrideFileEditor(val id: String) : Route
 
     @Serializable data object About : Route
 }

@@ -23,13 +23,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.uwuaosp.compose.widget.expressive.SettingsActionButton
-import org.uwuaosp.compose.widget.preference.CustomPreferenceRow
-import org.uwuaosp.compose.widget.preference.SettingsSectionHeader
-import org.uwuaosp.compose.widget.scaffold.SettingsCollapsingAppBarScaffold
 import rinn.rei.mihane.R
 import rinn.rei.mihane.ui.component.AppIcons
+import rinn.rei.mihane.ui.component.material.CustomPreferenceRow
 import rinn.rei.mihane.ui.component.material.FormField
+import rinn.rei.mihane.ui.component.material.SettingsActionButton
+import rinn.rei.mihane.ui.component.material.SettingsButtonStyle
+import rinn.rei.mihane.ui.component.material.SettingsCollapsingAppBarScaffold
+import rinn.rei.mihane.ui.component.material.SettingsDimension
+import rinn.rei.mihane.ui.component.material.SettingsSectionHeader
 import rinn.rei.mihane.ui.util.horizontalCutoutPadding
 import rinn.rei.mihane.ui.util.readableContentPadding
 import rinn.rei.mihane.viewmodel.SubscriptionViewModel
@@ -40,7 +42,7 @@ fun SubscriptionAddUrlScreen(
     viewModel: SubscriptionViewModel,
     initialUrl: String = "",
     initialName: String = "",
-    initialIntervalMinutes: Long = 0,
+    initialIntervalText: String = "",
     onBack: () -> Unit = {},
     onSaved: () -> Unit = {},
 ) {
@@ -49,9 +51,9 @@ fun SubscriptionAddUrlScreen(
     var inputUrl by rememberSaveable { mutableStateOf(initialUrl) }
     var userAgent by rememberSaveable { mutableStateOf("") }
     var ageSecretKey by rememberSaveable { mutableStateOf("") }
-    var intervalMinutes by rememberSaveable {
-        mutableStateOf(if (initialIntervalMinutes > 0) initialIntervalMinutes.toString() else "")
-    }
+    var intervalMinutes by rememberSaveable { mutableStateOf(initialIntervalText) }
+    var intervalError by rememberSaveable { mutableStateOf(false) }
+    var formError by rememberSaveable { mutableStateOf("") }
 
     SettingsCollapsingAppBarScaffold(
         title = stringResource(R.string.subscription_config),
@@ -66,20 +68,12 @@ fun SubscriptionAddUrlScreen(
                 CustomPreferenceRow(
                     modifier =
                         Modifier.fillMaxWidth()
-                            .padding(
-                                horizontal =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
-                                        .pagePadding
-                            )
-                            .padding(top = 12.dp, bottom = 6.dp)
+                            .padding(horizontal = SettingsDimension.pagePadding)
+                            .padding(top = 8.dp, bottom = 6.dp)
                 ) {
                     Column(
                         Modifier.fillMaxWidth()
-                            .padding(
-                                vertical =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
-                                        .preferenceVerticalPadding
-                            )
+                            .padding(vertical = SettingsDimension.preferenceVerticalPadding)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -108,11 +102,7 @@ fun SubscriptionAddUrlScreen(
                     onValueChange = { inputName = it },
                     modifier =
                         Modifier.fillMaxWidth()
-                            .padding(
-                                horizontal =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
-                                        .pagePadding
-                            )
+                            .padding(horizontal = SettingsDimension.pagePadding)
                             .padding(bottom = 6.dp),
                     label = stringResource(R.string.subscription_name_auto_placeholder),
                     useLabelAsPlaceholder = true,
@@ -127,11 +117,7 @@ fun SubscriptionAddUrlScreen(
                     onValueChange = { inputUrl = it },
                     modifier =
                         Modifier.fillMaxWidth()
-                            .padding(
-                                horizontal =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
-                                        .pagePadding
-                            )
+                            .padding(horizontal = SettingsDimension.pagePadding)
                             .padding(bottom = 6.dp),
                     label = stringResource(R.string.subscription_url_placeholder),
                     useLabelAsPlaceholder = true,
@@ -146,11 +132,7 @@ fun SubscriptionAddUrlScreen(
                     onValueChange = { userAgent = it },
                     modifier =
                         Modifier.fillMaxWidth()
-                            .padding(
-                                horizontal =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
-                                        .pagePadding
-                            )
+                            .padding(horizontal = SettingsDimension.pagePadding)
                             .padding(bottom = 6.dp),
                     label = stringResource(R.string.subscription_user_agent_placeholder),
                     useLabelAsPlaceholder = true,
@@ -165,11 +147,7 @@ fun SubscriptionAddUrlScreen(
                     onValueChange = { ageSecretKey = it },
                     modifier =
                         Modifier.fillMaxWidth()
-                            .padding(
-                                horizontal =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
-                                        .pagePadding
-                            )
+                            .padding(horizontal = SettingsDimension.pagePadding)
                             .padding(bottom = 6.dp),
                     label = stringResource(R.string.subscription_age_secret_key_placeholder),
                     useLabelAsPlaceholder = true,
@@ -179,68 +157,73 @@ fun SubscriptionAddUrlScreen(
                 SettingsSectionHeader(title = stringResource(R.string.subscription_auto_update))
                 FormField(
                     value = intervalMinutes,
-                    onValueChange = { intervalMinutes = it.filter { c -> c.isDigit() } },
+                    onValueChange = {
+                        intervalMinutes = it.filter { c -> c.isDigit() }
+                        intervalError = false
+                    },
                     label = stringResource(R.string.subscription_auto_update_placeholder),
                     useLabelAsPlaceholder = true,
                     modifier =
                         Modifier.fillMaxWidth()
-                            .padding(
-                                horizontal =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
-                                        .pagePadding
-                            )
+                            .padding(horizontal = SettingsDimension.pagePadding)
                             .padding(bottom = 12.dp),
                 )
+                if (intervalError) {
+                    Text(
+                        text = stringResource(R.string.subscription_auto_update_placeholder),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier =
+                            Modifier.padding(
+                                horizontal = SettingsDimension.pagePadding + 4.dp,
+                                vertical = 4.dp,
+                            ),
+                    )
+                }
             }
             item(key = "save") {
                 SettingsActionButton(
                     label = stringResource(R.string.common_save),
                     onClick = {
-                        val intervalMs = (intervalMinutes.toLongOrNull() ?: 0) * 60000
+                        val parsed = parseSubscriptionInterval(intervalMinutes)
+                        if (parsed == null) {
+                            intervalError = true
+                            return@SettingsActionButton
+                        }
+                        formError = ""
                         viewModel.addSubscription(
                             name = inputName.trim(),
                             url = inputUrl,
-                            interval = intervalMs,
+                            interval = parsed,
                             userAgent = userAgent.trim(),
                             ageSecretKey = ageSecretKey.trim(),
                             onComplete = onSaved,
+                            onError = { formError = it },
                         )
                     },
                     enabled = inputUrl.isNotBlank() && !uiState.isLoading,
                     modifier =
                         Modifier.fillMaxWidth()
-                            .padding(
-                                horizontal =
-                                    org.uwuaosp.compose.framework.theme.SettingsDimension
-                                        .pagePadding
-                            )
+                            .padding(horizontal = SettingsDimension.pagePadding)
                             .padding(bottom = 12.dp),
-                    style = org.uwuaosp.compose.widget.expressive.SettingsButtonStyle.Filled,
+                    style = SettingsButtonStyle.Filled,
                 )
             }
-            if (uiState.error.isNotEmpty()) {
+            if (formError.isNotEmpty()) {
                 item(key = "error") {
                     CustomPreferenceRow(
                         modifier =
                             Modifier.fillMaxWidth()
-                                .padding(
-                                    horizontal =
-                                        org.uwuaosp.compose.framework.theme.SettingsDimension
-                                            .pagePadding
-                                )
+                                .padding(horizontal = SettingsDimension.pagePadding)
                     ) {
                         Column(
                             Modifier.fillMaxWidth()
-                                .padding(
-                                    vertical =
-                                        org.uwuaosp.compose.framework.theme.SettingsDimension
-                                            .preferenceVerticalPadding
-                                )
+                                .padding(vertical = SettingsDimension.preferenceVerticalPadding)
                         ) {
                             Text(
-                                text = uiState.error,
+                                text = formError,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.error,
                             )
                         }
                     }

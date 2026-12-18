@@ -19,6 +19,7 @@ plugins {
 
 dependencies {
     baselineProfile(projects.baselineprofile)
+    ksp(libs.androidx.room3.compiler)
     implementation(platform(libs.koin.bom))
     implementation(libs.bundles.koin)
     implementation(libs.bundles.androidx.lifecycle)
@@ -26,20 +27,24 @@ dependencies {
     implementation(libs.bundles.room)
     implementation(libs.bundles.kotlinx)
     implementation(libs.bundles.ktor)
-    implementation(project(":uwuCompose"))
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.animation)
+    implementation(libs.compose.ui)
+    implementation(libs.material3)
+    implementation(libs.material.icons.extended)
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
     implementation(libs.material.color.utilities)
     implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.core)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.profileinstaller)
-    implementation(libs.material.icons.extended)
     implementation(libs.hiddenapibypass)
     implementation(libs.quickie.bundled)
     implementation(libs.scripta.editor)
-    ksp(libs.androidx.room3.compiler)
+    testImplementation(kotlin("test-junit"))
 }
 
 room3 { schemaDirectory("$projectDir/schemas") }
@@ -99,6 +104,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
     defaultConfig {
+        buildConfigField("String", "MIHOMO_VERSION", "\"${providers.gradleProperty("mihomo.version").orElse("dev").get()}\"")
         applicationId = ProjectConfig.PACKAGE_NAME
         minSdk = ProjectConfig.Android.MIN_SDK
         targetSdk = ProjectConfig.Android.TARGET_SDK
@@ -197,7 +203,7 @@ abstract class DownloadGeoFilesTask : DefaultTask() {
 
 val downloadGeoFiles =
     tasks.register<DownloadGeoFilesTask>("downloadGeoFiles") {
-        description = "Download the prebuilt GeoIP/GeoSite data files into the assets source set"
+        description = "Download the prebuilt Geo data and rule bundle into the assets source set"
         sources.set(
             mapOf(
                 "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb" to
@@ -206,6 +212,8 @@ val downloadGeoFiles =
                     "geosite.dat",
                 "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb" to
                     "ASN.mmdb",
+                "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/BundleMRS.7z" to
+                    "BundleMRS.7z",
             )
         )
         outputDir.set(layout.projectDirectory.dir("src/main/assets"))
@@ -220,12 +228,11 @@ tasks
 
 val mihomoSubmoduleDir = rootProject.layout.projectDirectory.dir("mihomo")
 val mishkaCoreSourceDir = rootProject.layout.projectDirectory.dir("app/src/main/native/mishka_core")
-val mihomoBuildTags = listOf("cmfa", "mishka", "with_gvisor")
+val mihomoBuildTags = listOf("cmfa", "with_gvisor")
 val mihomoVersion = providers.gradleProperty("mihomo.version").orElse("dev").get()
 val mihomoVersionPath = "github.com/metacubex/mihomo/constant.Version"
 val ndkDirectoryProvider = androidComponents.sdkComponents.ndkDirectory
 
-// 编译 libmihomo.so（JNI + runtime wrapper 共用）
 val buildMihomoTasks =
     supportedAbis.map { abi ->
         val suffix = abi.replace("-", "_")

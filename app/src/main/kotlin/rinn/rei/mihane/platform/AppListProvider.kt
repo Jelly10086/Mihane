@@ -14,19 +14,7 @@ data class AppInfo(
     val isSystemApp: Boolean,
 )
 
-class AppListProvider constructor(private val context: PlatformContext) {
-
-    suspend fun resolveUids(packageNames: Set<String>): Set<Int> = withContext(Dispatchers.IO) {
-        if (packageNames.isEmpty()) return@withContext emptySet()
-        val pm = context.packageManager
-        packageNames.mapNotNullTo(mutableSetOf()) { pkg ->
-            try {
-                pm.getApplicationInfo(pkg, 0).uid
-            } catch (_: PackageManager.NameNotFoundException) {
-                null
-            }
-        }
-    }
+class AppListProvider(private val context: PlatformContext) {
 
     /**
      * 可参与分应用代理的应用：持 INTERNET 权限的，加上系统应用（其网络能力不都经权限声明）。
